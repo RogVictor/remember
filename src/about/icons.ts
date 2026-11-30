@@ -1,5 +1,8 @@
 // Shared with Payload's picker. Only these line drawings can be selected.
 export const aboutIcons = {
+  House: ['m2 11 10-8 10 8M5 10v11h14V10M10 21v-7h4v7'],
+  Hospital: ['M4 21V4h16v17zM9 21v-4h6v4M9 9h6m-3-3v6'],
+  Plane: ['m2 14 8-4 6-7c1-1 4-1 3 2l-4 7 6 6-2 2-7-5-4 4-1 3-2-1 1-5-4-1z'],
   HeartHandshake: ['M12 20 3.5 12a5 5 0 0 1 7-7l1.5 1.5L13.5 5a5 5 0 0 1 7 7L17 15.5', 'm12 6.5-4 4a2 2 0 0 0 3 2.5l2-2 5 5-4 4-3-3'],
   ReceiptText: ['M5 3l2 1.5L9.5 3 12 4.5 14.5 3 17 4.5 19 3v18l-2-1.5-2.5 1.5-2.5-1.5L9.5 21 7 19.5 5 21z','M8 8h8M8 12h8M8 16h5'],
   Clock: ['M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z','M12 6v6l4 2'],

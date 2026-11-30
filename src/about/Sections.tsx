@@ -2,7 +2,8 @@ import { RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexic
 import type { ReactNode } from 'react'
 import type { CompanySetting, Media, SiteSeo } from '../../payload-types'
 import { getServiceCatalog, media, relationshipID } from '../lib/cms'
-import { DEFAULT_COMPANY_SETTINGS, type CMSCompanySettings } from '../lib/cms-types'
+import type { CMSCompanySettings } from '../lib/cms-types'
+import { phoneURL } from '../lib/phone-url'
 import { inspectContent, record } from '../seo/content'
 import { isStaticRoute, landingPath, staticRoutes } from '../seo/routes'
 import { externalLink } from './links'
@@ -43,10 +44,6 @@ function Photo({ asset, alt, className, sizes, priority = false }: {
     alt={asset.decorative ? '' : alt?.trim() ?? image.alt} loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} />
 }
 
-function phoneURL(phone: string) {
-  const number = phone.replace(/[\s()\-]/g, '')
-  return phone !== DEFAULT_COMPANY_SETTINGS.phone && /^\+?\d{7,15}$/.test(number) ? 'tel:' + number : null
-}
 
 function Hero({ block, phone, first }: { block: Extract<Section, { blockType: 'hero' }>; phone: string; first: boolean }) {
   const { eyebrow, title, subtitle, description, action, button, note, image } = block

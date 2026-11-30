@@ -13,7 +13,6 @@ import type { CompanySetting, Page, SiteSeo } from '../../payload-types'
 import type {
   CMSFAQ,
   CMSCompanySettings,
-  CMSInfoArticle,
   CMSMedia,
   CMSPrice,
   CMSPriceItem,
@@ -164,11 +163,20 @@ export const getStaticSeo = cache(async (route: StaticRoute): Promise<SiteSeo | 
   noStore()
   const payload = await getPayload({ config })
   const { docs } = await payload.find({ collection: 'site-seo', depth: 1, draft: false, limit: 1,
-    context: route === '/about' ? { aboutRendering: true } : {},
+    context: { aboutRendering: route === '/about', infoRendering: route === '/info' },
     populate: { pages: { slug: true, _status: true } },
     overrideAccess: false, where: { route: { equals: route }, _status: { equals: 'published' } } })
   return (docs[0] as SiteSeo | undefined) ?? null
 })
+
+// The fixed /info route predates SiteSeo. Distinguish its original, unconfigured
+// directory from an explicitly unpublished settings record without reading draft content.
+export async function hasInfoConfiguration() {
+  noStore()
+  const payload = await getPayload({ config })
+  const result = await payload.count({ collection: 'site-seo', overrideAccess: true, where: { route: { equals: '/info' } } })
+  return result.totalDocs > 0
+}
 
 export const getConfirmedLegalDetails = cache(async () => {
   noStore()
@@ -205,34 +213,6 @@ export const getInactiveLandingIds = cache(async () => {
   return inactive
 })
 
-export const getPublishedInfoArticles = cache(async (): Promise<CMSInfoArticle[]> => {
-  noStore()
-  try {
-    const payload = await getPayload({ config })
-    const result = await payload.find({
-      collection: 'info-articles',
-      depth: 1,
-      draft: false,
-      limit: 200,
-      overrideAccess: false,
-      sort: 'sortOrder',
-      where: { _status: { equals: 'published' } },
-    })
-
-    return result.docs.flatMap((doc) => {
-      if (!isRecord(doc.page) || doc.page._status !== 'published') return []
-
-      const pageSlug = text(doc.page.slug)
-      const title = text(doc.title)
-      if (!pageSlug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pageSlug) || !title) return []
-
-      return [{ description: text(doc.summary), pageSlug, title }]
-    })
-  } catch (error) {
-    console.error('[CMS] Could not load published info articles from Payload.', error)
-    throw new Error('Could not load published info articles.', { cause: error })
-  }
-})
 
 const reportLoadFailure = (collection: string): void => {
   console.error(`[CMS] Could not load published ${collection} from Payload.`)

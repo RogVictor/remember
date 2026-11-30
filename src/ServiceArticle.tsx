@@ -1,28 +1,10 @@
 import { RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
 import type { Page } from '../payload-types'
-import { record } from './seo/content'
+import { articleSections } from './lib/article-sections'
 import ArticleContents from './ArticleContents'
 
 type Content = NonNullable<Page['content']>
 type Node = Content['root']['children'][number]
-type Section = { title: string; id: string; nodes: Node[]; faq?: boolean }
-
-function headingText(value: unknown): string {
-  const node = record(value)
-  if (typeof node?.text === 'string') return node.text
-  return Array.isArray(node?.children) ? node.children.map(headingText).join('') : ''
-}
-
-function articleSections(nodes: Node[]) {
-  const sections: Section[] = [{ title: '', id: '', nodes: [] }]
-  for (const node of nodes) {
-    const categoryBlock = node.type === 'block' && record(node.fields)?.blockType === 'category-services'
-    const title = categoryBlock ? 'Услуги направления' : node.type === 'heading' && node.tag === 'h2' ? headingText(node).trim() : ''
-    if (title) sections.push({ title, id: 'section-' + sections.length, nodes: [], faq: /^(частые вопросы|часто задаваемые вопросы|faq)$/i.test(title) })
-    sections[sections.length - 1].nodes.push(node)
-  }
-  return sections
-}
 
 export default function ServiceArticle({ content, converters, related }: {
   content: Content

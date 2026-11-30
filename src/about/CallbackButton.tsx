@@ -2,7 +2,7 @@
 import { useId, useRef } from 'react'
 import { CallbackForm } from '../CallbackForm'
 
-export function CallbackButton({ label, secondary = false }: { label: string; secondary?: boolean }) {
+export function CallbackButton({ label, secondary = false, source = '/about' }: { label: string; secondary?: boolean; source?: string }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const id = useId()
@@ -11,7 +11,7 @@ export function CallbackButton({ label, secondary = false }: { label: string; se
       onClick={() => dialog.current?.showModal()}>{label}</button>
     <dialog ref={dialog} id={id} aria-label="Заказать звонок" className="about-dialog" onClose={() => trigger.current?.focus()}>
       <button type="button" className="about-close" aria-label="Закрыть форму" onClick={() => dialog.current?.close()}>×</button>
-      <CallbackForm source="/about" heading="Заказать звонок" />
+      <CallbackForm source={source} heading={source === '/about' ? 'Заказать звонок' : label} />
     </dialog>
   </>
 }

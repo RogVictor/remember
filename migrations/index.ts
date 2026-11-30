@@ -9,6 +9,7 @@ import * as migration_20261125_233840_death_guide from './20261125_233840_death_
 import * as migration_20261126_004715_funeral_offers from './20261126_004715_funeral_offers';
 import * as migration_20261126_005525_funeral_section_order from './20261126_005525_funeral_section_order';
 import * as migration_20261126_221152_about_page from './20261126_221152_about_page';
+import * as migration_20261130_093740_info_hub from './20261130_093740_info_hub';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261126_221152_about_page.up,
     down: migration_20261126_221152_about_page.down,
-    name: '20261126_221152_about_page'
+    name: '20261126_221152_about_page',
+  },
+  {
+    up: migration_20261130_093740_info_hub.up,
+    down: migration_20261130_093740_info_hub.down,
+    name: '20261130_093740_info_hub'
   },
 ];

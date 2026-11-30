@@ -22,7 +22,9 @@ const create = (collection, data) => payload.create({ collection, data })
 
 try {
   if (phase === 'seed') {
-    await payload.db.migrate({ migrations: migrations.slice(0, -1) })
+    const seoIndex = migrations.findIndex(m => m.name.endsWith('_seo_module'))
+    assert.ok(seoIndex > 0)
+    await payload.db.migrate({ migrations: migrations.slice(0, seoIndex) })
     await payload.db.drizzle.execute(sql`
       INSERT INTO media (filename, alt, mime_type, width, height) VALUES ('seo-legacy.png', 'Старый ALT', 'image/png', 1200, 630);
       INSERT INTO pages (title, slug, seo_title, seo_description, og_image_id, _status)

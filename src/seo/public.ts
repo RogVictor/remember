@@ -2,7 +2,7 @@ import 'server-only'
 
 import { guidePath, guideDescription } from '../guide/data'
 import { cache } from 'react'
-import { getCompanySettings, getInactiveLandingIds, getPublishedInfoArticles, getPublishedPage, getServiceCatalog, getStaticSeo, relationshipID } from '../lib/cms'
+import { getCompanySettings, getInactiveLandingIds, getPublishedPage, getServiceCatalog, getStaticSeo, relationshipID } from '../lib/cms'
 import { indexingEnabled, siteOrigin } from './config'
 import { inspectContent } from './content'
 import { metadata, type SeoInput } from './metadata'
@@ -20,7 +20,7 @@ export const staticSeoInput = cache(async (path: StaticRoute): Promise<SeoInput>
     description: path === '/funeral' ? 'Организация похорон в Москве и Московской области. Комплексы для захоронения и кремации, состав ритуальных услуг и помощь в организации церемонии.' : path === guidePath ? guideDescription : companyDescription(company.city),
     companyName: path === '/' || path === guidePath ? undefined : company.companyName,
     path, origin: siteOrigin(), fields: path === '/about' && fields ? { ...fields, ogImage: fields.ogImage || company.logo } : fields,
-    indexing: indexingEnabled() && (path !== '/about' || !!fields),
+    indexing: indexingEnabled() && (!['/about', '/info'].includes(path) || !!fields),
   }
 })
 
@@ -37,10 +37,8 @@ export const landingSeo = cache(async (slug: string) => {
   const page = await getPublishedPage(slug)
   const path = landingPath(slug)
   if (!page || !path) return null
-  const [catalog, company, articles, inactive] = await Promise.all([
-    getServiceCatalog(), getCompanySettings(), getPublishedInfoArticles(), getInactiveLandingIds(),
-  ])
-  const article = articles.find(entry => entry.pageSlug === slug)
+  const [catalog, company, inactive] = await Promise.all([getServiceCatalog(), getCompanySettings(), getInactiveLandingIds()])
+  const article = page.editorial === true
   const content = inspectContent(page.content)
   const categoryBlocks = new Set(content.blocks.filter(block => block.blockType === 'category-services')
     .map(block => relationshipID(block.category)))
@@ -79,7 +77,7 @@ export const landingSeo = cache(async (slug: string) => {
   }
   const input: SeoInput = {
     title: page.title, path, origin: siteOrigin(), fields: page, legacy: service, companyName: company.companyName,
-    description: article?.description || service?.summary || content.text.split('\n').find(line => line.trim()) || companyDescription(company.city),
+    description: (article && page.legacyArticleSummary) || service?.summary || content.text.split('\n').find(line => line.trim()) || companyDescription(company.city),
     indexing: indexingEnabled() && !inactive.has(page.id),
   }
   const landingKind = hasCatalog ? 'category' as const : serviceGroups.length ? 'service' as const : undefined

@@ -70,6 +70,7 @@ export interface Config {
     pages: Page;
     'site-seo': SiteSeo;
     'info-articles': InfoArticle;
+    'info-categories': InfoCategory;
     faqs: Faq;
     'service-categories': ServiceCategory;
     services: Service;
@@ -97,6 +98,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     'site-seo': SiteSeoSelect<false> | SiteSeoSelect<true>;
     'info-articles': InfoArticlesSelect<false> | InfoArticlesSelect<true>;
+    'info-categories': InfoCategoriesSelect<false> | InfoCategoriesSelect<true>;
     faqs: FaqsSelect<false> | FaqsSelect<true>;
     'service-categories': ServiceCategoriesSelect<false> | ServiceCategoriesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -162,6 +164,16 @@ export interface UserAuthOperations {
 export interface Page {
   id: number;
   title: string;
+  /**
+   * Хлебные крошки полезной информации и тип Article для редакционной страницы.
+   */
+  editorial?: boolean | null;
+  editorialPublishedOn?: string | null;
+  /**
+   * Заполните после проверки содержания и источников.
+   */
+  editorialReviewedOn?: string | null;
+  legacyArticleSummary?: string | null;
   slug: string;
   content?: {
     root: {
@@ -346,6 +358,9 @@ export interface SiteSeo {
                   iconType?: ('library' | 'image') | null;
                   icon?:
                     | (
+                        | 'House'
+                        | 'Hospital'
+                        | 'Plane'
                         | 'HeartHandshake'
                         | 'ReceiptText'
                         | 'Clock'
@@ -387,6 +402,9 @@ export interface SiteSeo {
                   description?: string | null;
                   icon?:
                     | (
+                        | 'House'
+                        | 'Hospital'
+                        | 'Plane'
                         | 'HeartHandshake'
                         | 'ReceiptText'
                         | 'Clock'
@@ -425,6 +443,9 @@ export interface SiteSeo {
                   description?: string | null;
                   icon?:
                     | (
+                        | 'House'
+                        | 'Hospital'
+                        | 'Plane'
                         | 'HeartHandshake'
                         | 'ReceiptText'
                         | 'Clock'
@@ -502,6 +523,118 @@ export interface SiteSeo {
             id?: string | null;
             blockName?: string | null;
             blockType: 'contact';
+          }
+      )[]
+    | null;
+  infoInitialized?: boolean | null;
+  /**
+   * Перетащите секции для изменения порядка. Снятый флажок скрывает всю секцию.
+   */
+  infoSections?:
+    | (
+        | {
+            visible?: boolean | null;
+            title: string;
+            description?: string | null;
+            subtitle?: string | null;
+            image?: (number | null) | Media;
+            alt?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'infoHero';
+          }
+        | {
+            visible?: boolean | null;
+            title: string;
+            description?: string | null;
+            placeholder?: string | null;
+            empty?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'infoSearch';
+          }
+        | {
+            visible?: boolean | null;
+            title: string;
+            description?: string | null;
+            image?: (number | null) | Media;
+            alt?: string | null;
+            button?: string | null;
+            scenarios?:
+              | {
+                  visible?: boolean | null;
+                  title: string;
+                  icon?:
+                    | (
+                        | 'House'
+                        | 'Hospital'
+                        | 'Plane'
+                        | 'HeartHandshake'
+                        | 'ReceiptText'
+                        | 'Clock'
+                        | 'ClipboardCheck'
+                        | 'Wallet'
+                        | 'MapPin'
+                        | 'Flower2'
+                        | 'Flame'
+                        | 'FileText'
+                        | 'Package'
+                        | 'Truck'
+                        | 'Church'
+                        | 'Landmark'
+                        | 'Utensils'
+                      )
+                    | null;
+                  situation: 'home' | 'hospital' | 'outside' | 'away';
+                  synonyms?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'infoGuide';
+          }
+        | {
+            visible?: boolean | null;
+            title: string;
+            description?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'infoTopics';
+          }
+        | {
+            visible?: boolean | null;
+            title: string;
+            description?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'infoArticles';
+          }
+        | {
+            visible?: boolean | null;
+            title: string;
+            description?: string | null;
+            questions?:
+              | {
+                  faq: number | Faq;
+                  material?: (number | null) | InfoArticle;
+                  guide?: boolean | null;
+                  id?: string | null;
+                }[]
+              | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'infoFaq';
+          }
+        | {
+            visible?: boolean | null;
+            title: string;
+            description?: string | null;
+            callback?: string | null;
+            call?: string | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'infoCta';
           }
       )[]
     | null;
@@ -692,20 +825,6 @@ export interface PublicDocument {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "info-articles".
- */
-export interface InfoArticle {
-  id: number;
-  title: string;
-  summary?: string | null;
-  page: number | Page;
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faqs".
  */
 export interface Faq {
@@ -713,6 +832,74 @@ export interface Faq {
   question: string;
   answer: string;
   sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "info-articles".
+ */
+export interface InfoArticle {
+  id: number;
+  title: string;
+  summary?: string | null;
+  targetType?: ('page' | 'service' | 'serviceCategory' | 'product' | 'route') | null;
+  page?: (number | null) | Page;
+  service?: (number | null) | Service;
+  serviceCategory?: (number | null) | ServiceCategory;
+  product?: (number | null) | Product;
+  route?:
+    | (
+        | '/chto-delat-esli-umer-chelovek'
+        | '/'
+        | '/services'
+        | '/funeral'
+        | '/products'
+        | '/prices'
+        | '/about'
+        | '/faq'
+        | '/contacts'
+        | '/legal'
+      )
+    | null;
+  situation?: ('home' | 'hospital' | 'outside' | 'away') | null;
+  format?: ('burial' | 'cremation') | null;
+  /**
+   * Если раздел исчезнет или станет неоднозначным, ссылка откроет начало страницы.
+   */
+  heading?: string | null;
+  /**
+   * Карточка Page без рубрики появится в самостоятельных материалах. Для остальных назначений выберите рубрику.
+   */
+  category?: (number | null) | InfoCategory;
+  icon?:
+    | (
+        | 'House'
+        | 'Hospital'
+        | 'Plane'
+        | 'HeartHandshake'
+        | 'ReceiptText'
+        | 'Clock'
+        | 'ClipboardCheck'
+        | 'Wallet'
+        | 'MapPin'
+        | 'Flower2'
+        | 'Flame'
+        | 'FileText'
+        | 'Package'
+        | 'Truck'
+        | 'Church'
+        | 'Landmark'
+        | 'Utensils'
+      )
+    | null;
+  image?: (number | null) | Media;
+  alt?: string | null;
+  featured?: boolean | null;
+  synonyms?: string | null;
+  sortOrder?: number | null;
+  visible?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -753,6 +940,44 @@ export interface Product {
   sortOrder?: number | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "info-categories".
+ */
+export interface InfoCategory {
+  id: number;
+  title: string;
+  slug: string;
+  description?: string | null;
+  icon?:
+    | (
+        | 'House'
+        | 'Hospital'
+        | 'Plane'
+        | 'HeartHandshake'
+        | 'ReceiptText'
+        | 'Clock'
+        | 'ClipboardCheck'
+        | 'Wallet'
+        | 'MapPin'
+        | 'Flower2'
+        | 'Flame'
+        | 'FileText'
+        | 'Package'
+        | 'Truck'
+        | 'Church'
+        | 'Landmark'
+        | 'Utensils'
+      )
+    | null;
+  image?: (number | null) | Media;
+  alt?: string | null;
+  sortOrder?: number | null;
+  visible?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -992,6 +1217,10 @@ export interface PayloadLockedDocument {
         value: number | InfoArticle;
       } | null)
     | ({
+        relationTo: 'info-categories';
+        value: number | InfoCategory;
+      } | null)
+    | ({
         relationTo: 'faqs';
         value: number | Faq;
       } | null)
@@ -1091,6 +1320,10 @@ export interface PayloadMigration {
  */
 export interface PagesSelect<T extends boolean = true> {
   title?: T;
+  editorial?: T;
+  editorialPublishedOn?: T;
+  editorialReviewedOn?: T;
+  legacyArticleSummary?: T;
   slug?: T;
   content?: T;
   seoTitle?: T;
@@ -1286,6 +1519,102 @@ export interface SiteSeoSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  infoInitialized?: T;
+  infoSections?:
+    | T
+    | {
+        infoHero?:
+          | T
+          | {
+              visible?: T;
+              title?: T;
+              description?: T;
+              subtitle?: T;
+              image?: T;
+              alt?: T;
+              id?: T;
+              blockName?: T;
+            };
+        infoSearch?:
+          | T
+          | {
+              visible?: T;
+              title?: T;
+              description?: T;
+              placeholder?: T;
+              empty?: T;
+              id?: T;
+              blockName?: T;
+            };
+        infoGuide?:
+          | T
+          | {
+              visible?: T;
+              title?: T;
+              description?: T;
+              image?: T;
+              alt?: T;
+              button?: T;
+              scenarios?:
+                | T
+                | {
+                    visible?: T;
+                    title?: T;
+                    icon?: T;
+                    situation?: T;
+                    synonyms?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        infoTopics?:
+          | T
+          | {
+              visible?: T;
+              title?: T;
+              description?: T;
+              id?: T;
+              blockName?: T;
+            };
+        infoArticles?:
+          | T
+          | {
+              visible?: T;
+              title?: T;
+              description?: T;
+              id?: T;
+              blockName?: T;
+            };
+        infoFaq?:
+          | T
+          | {
+              visible?: T;
+              title?: T;
+              description?: T;
+              questions?:
+                | T
+                | {
+                    faq?: T;
+                    material?: T;
+                    guide?: T;
+                    id?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        infoCta?:
+          | T
+          | {
+              visible?: T;
+              title?: T;
+              description?: T;
+              callback?: T;
+              call?: T;
+              id?: T;
+              blockName?: T;
+            };
+      };
   route?: T;
   home?:
     | T
@@ -1366,8 +1695,40 @@ export interface SiteSeoSelect<T extends boolean = true> {
 export interface InfoArticlesSelect<T extends boolean = true> {
   title?: T;
   summary?: T;
+  targetType?: T;
   page?: T;
+  service?: T;
+  serviceCategory?: T;
+  product?: T;
+  route?: T;
+  situation?: T;
+  format?: T;
+  heading?: T;
+  category?: T;
+  icon?: T;
+  image?: T;
+  alt?: T;
+  featured?: T;
+  synonyms?: T;
   sortOrder?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "info-categories_select".
+ */
+export interface InfoCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  icon?: T;
+  image?: T;
+  alt?: T;
+  sortOrder?: T;
+  visible?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

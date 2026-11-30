@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import type { SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import { RichText, type JSXConverterArgs, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
 import ServiceArticle from '@/ServiceArticle'
+import { editorialContent } from '@/lib/article-sections'
 import type { CategoryServicesBlock, Media } from '../../../payload-types'
 import { CallbackForm } from '@/CallbackForm'
 import { ServiceCategoryHeadings, ServiceCategorySection } from '@/ServiceCategoryGrid'
@@ -87,10 +88,12 @@ export default async function CMSPageRoute({ params }: PageProps) {
   return (
     <SiteApp page="cms" landingKind={seo.landingKind} cmsTitle={page.title} breadcrumbs={breadcrumbs}>
       <JsonLd origin={input.origin} path={input.path} title={page.title} description={resolveSeo(input).description}
-        company={company} breadcrumbs={breadcrumbs} services={services} type={type} dateModified={page.updatedAt} />
+        company={company} breadcrumbs={breadcrumbs} services={services} type={type}
+        datePublished={page.editorial ? page.editorialPublishedOn || undefined : undefined}
+        dateModified={(page.editorial && page.editorialReviewedOn) || page.updatedAt} />
       {page.content && (seo.landingKind
         ? <ServiceArticle content={page.content} converters={converters} related={relatedSection} />
-        : <RichText data={page.content} converters={converters} />)}
+        : <RichText data={page.editorial ? editorialContent(page.content, page.title) : page.content} converters={converters} />)}
       {extraCategory && <ServiceCategoryHeadings group={extraCategory} links={serviceLinks} />}
       {!page.content && relatedSection}
       {Object.hasOwn(formatLinks,slug) && <p><Link href={'/funeral'+formatLinks[slug]+'#offers'}>Выбрать комплекс ритуальных услуг</Link></p>}

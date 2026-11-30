@@ -1,0 +1,38 @@
+.page-info { overflow-wrap: anywhere; }
+.info-section:empty { display: none; }
+.info-section { margin: 0 0 clamp(28px, 5vw, 60px); }
+.info-hero { display: flex; gap: 24px; align-items: center; }
+.info-hero h1 { margin: 0; }
+.info-hero p { max-width: 86ch; margin: .5em 0; }
+.info-hero .lead { color: var(--wine); }
+.page-info h2 { font: normal clamp(25px, 3vw, 36px)/1.2 Georgia,serif; color: var(--ink); margin: 0 0 .4em; }
+.info-description, .info-topic > p, .info-hero p { color: var(--muted); }
+.info-search { padding: 20px clamp(16px,3vw,32px); background: white; border: 1px solid var(--line); }
+.info-search label { display: block; font-weight: bold; margin-bottom: 8px; }
+.info-search-row, .info-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.info-search-row :is(input,select) { min-width: 0; max-width: 100%; border: 1px solid var(--line); border-radius: 2px; background: var(--paper); padding: 10px 14px; font: inherit; color: var(--ink); }
+.info-search-row input { flex: 1 1 20rem; }
+.info-search [role=status]:not(:empty) { margin-top: 10px; }
+.info-guide, .info-cta { padding: clamp(18px,3vw,36px); background: #eee8df; border-left: 3px solid var(--wine); }
+.info-guide .text-link { display: inline-flex; margin-top: 18px; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,235px),1fr)); gap: 12px; }
+.info-topic { padding: 26px 0; border-top: 1px solid var(--line); }
+.info-topic:first-of-type { margin-top: 24px; }
+.info-topic h3 { margin: 0; font: normal 24px/1.25 Georgia,serif; display: flex; align-items: center; gap: 10px; }
+.page-info svg { flex: none; }
+.info-card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 22px 34px 22px 18px; background: white; border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.info-card :is(i,svg), .info-topic h3 svg { color: var(--wine); }
+.info-card strong { font: bold 18px/1.3 Georgia,serif; }
+.info-card span { font-size: 14px; color: var(--muted); }
+.info-card i { position: absolute; right: 12px; top: 14px; font-style: normal; }
+.info-card:hover { border-color: var(--wine); }
+.page-info :focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+.info-photo { width: min(100%,360px); height: auto; aspect-ratio: 45/26; object-fit: cover; }
+.info-cta .btn { text-decoration: none; }
+@media(max-width:650px){ .info-hero { display: block; } .info-search-row > * { width: 100%; } .info-search-row input { flex-basis: 100%; } }
+@media (max-width: 375px) {
+  body:has(.page-info) .header-main .brand { min-width: 0; }
+  body:has(.page-info) .header-main .brand-mark { flex-shrink: 0; }
+  body:has(.page-info) .header-main .header-contact,
+  body:has(.page-info) .header-main .menu-btn { flex-shrink: 0; }
+}

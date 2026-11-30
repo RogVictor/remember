@@ -18,6 +18,7 @@ export function NavBrand() {
         <MobileNavToggle />
       </div>
       <Link className="nav__link" href="/admin/about" prefetch={false}><span className="nav__link-label">О компании</span></Link>
+      <Link className="nav__link" href="/admin/info" prefetch={false}><span className="nav__link-label">Настройки /info и SEO</span></Link>
     </>
   )
 }

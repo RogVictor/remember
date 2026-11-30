@@ -14,11 +14,12 @@ type SchemaInput = {
   description?: string
   company: Company
   breadcrumbs?: Breadcrumb[]
-  type?: 'WebPage' | 'AboutPage' | 'Service' | 'OfferCatalog' | 'Article' | 'FAQPage'
+  type?: 'WebPage' | 'AboutPage' | 'CollectionPage' | 'Service' | 'OfferCatalog' | 'Article' | 'FAQPage'
   canonical?: string
   breadcrumbTitle?: string
   fixedPrice?: number | null
   dateModified?: string
+  datePublished?: string
   services?: { title: string; path?: string }[]
   faqs?: FAQ[]
 }
@@ -39,6 +40,7 @@ export function structuredData(input: SchemaInput) {
   const page: Record<string, unknown> = { '@type': faqs.length && type === 'FAQPage' ? 'FAQPage' : 'WebPage',
     '@id': `${url}#webpage`, url, name: title, description, isPartOf: website, inLanguage: 'ru' }
   if (type === 'AboutPage') Object.assign(page, { '@type': 'AboutPage', about: organization, dateModified: input.dateModified })
+  if (type === 'CollectionPage') page['@type'] = type
   if (path !== '/') {
     const id = `${url}#breadcrumbs`
     page.breadcrumb = { '@id': id }
@@ -65,7 +67,7 @@ export function structuredData(input: SchemaInput) {
     page.mainEntity = { '@id': entity['@id'] }
   } else if (type === 'Article') {
     graph.push({ '@type': 'Article', ...entity, headline: title, publisher: organization,
-      dateModified: input.dateModified, mainEntityOfPage: { '@id': page['@id'] } })
+      dateModified: input.dateModified, datePublished: input.datePublished, mainEntityOfPage: { '@id': page['@id'] } })
     page.mainEntity = { '@id': entity['@id'] }
   } else if (page['@type'] === 'FAQPage') {
     page.mainEntity = faqs.map(({ question, answer }) => ({

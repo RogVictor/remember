@@ -65,11 +65,6 @@ export type CMSFAQ = {
   sortOrder: number
 }
 
-export type CMSInfoArticle = {
-  description: string | null
-  pageSlug: string
-  title: string
-}
 
 export type CMSCompanySettings = {
   schemaOrganizationType?: 'Organization' | 'FuneralHome'

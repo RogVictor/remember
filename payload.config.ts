@@ -14,6 +14,7 @@ import { Products } from './collections/Products'
 import { PriceItems } from './collections/PriceItems'
 import { FAQs } from './collections/FAQs'
 import { InfoArticles } from './collections/InfoArticles'
+import { InfoCategories } from './collections/InfoCategories'
 import { Media } from './collections/Media'
 import { Leads } from './collections/Leads'
 import { FuneralCategories, FuneralOffers, FuneralSettings } from './collections/FuneralOffers'
@@ -72,7 +73,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Pages, SiteSeo, InfoArticles, FAQs, ServiceCategories, Services, Products, PriceItems, FuneralCategories, FuneralOffers, Leads, ChatSessions, ChatMessages, Media, PublicDocuments, Users],
+  collections: [Pages, SiteSeo, InfoArticles, InfoCategories, FAQs, ServiceCategories, Services, Products, PriceItems, FuneralCategories, FuneralOffers, Leads, ChatSessions, ChatMessages, Media, PublicDocuments, Users],
   globals: [CompanySettings, FuneralSettings],
   editor: lexicalEditor(),
   db: postgresAdapter({

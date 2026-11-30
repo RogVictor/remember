@@ -21,6 +21,14 @@ export const Pages: CollectionConfig = {
   endpoints: [keywordConflicts],
   fields: [{ type: 'tabs', tabs: [{ label: 'Контент', fields: [
     { name: 'title', type: 'text', required: true, label: 'Заголовок' },
+    { name: 'editorial', type: 'checkbox', label: 'Самостоятельная информационная статья',
+      admin: { description: 'Хлебные крошки полезной информации и тип Article для редакционной страницы.' } },
+    { name: 'editorialPublishedOn', type: 'date', label: 'Фактическая дата публикации статьи',
+      admin: { condition: data => data.editorial === true } },
+    { name: 'editorialReviewedOn', type: 'date', label: 'Дата содержательной актуализации статьи',
+      admin: { condition: data => data.editorial === true, description: 'Заполните после проверки содержания и источников.' } },
+    { name: 'legacyArticleSummary', type: 'textarea', admin: { hidden: true, readOnly: true },
+      access: { create: () => false, update: () => false } },
     {
       name: 'slug',
       type: 'text',

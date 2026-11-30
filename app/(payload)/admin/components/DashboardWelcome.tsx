@@ -17,6 +17,7 @@ export default function DashboardWelcome({ permissions }: { permissions?: Saniti
       {links.length > 0 && (
         <ul aria-label="Быстрые действия">
           {permissions?.collections?.['site-seo']?.read && <li><Link href="/admin/about" prefetch={false}>О компании</Link></li>}
+          {permissions?.collections?.['site-seo']?.read && <li><Link href="/admin/info" prefetch={false}>Настройки полезной информации</Link></li>}
           {links.map(({ slug, label }) => (
             <li key={slug}><Link href={`/admin/collections/${slug}/create`}>{label}</Link></li>
           ))}

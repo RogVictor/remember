@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "about:seed": "node --import=./scripts/payload-cli-loader.mjs scripts/about/seed.mjs",
+    "info:seed": "node --import=./scripts/payload-cli-loader.mjs scripts/info/seed.mjs",
+    "test:info": "node --import=./scripts/payload-cli-loader.mjs --test --test-force-exit tests/info.test.mjs",
     "content:check": "node --import=./scripts/payload-cli-loader.mjs scripts/content-v4/import.mjs --dry-run",
     "content:import": "node --import=./scripts/payload-cli-loader.mjs scripts/content-v4/import.mjs --apply",
     "test:content": "tsx --test tests/content-v4.test.mjs",
