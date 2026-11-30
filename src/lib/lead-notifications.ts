@@ -11,6 +11,7 @@ export type LeadForNotification = {
   email?: string | null
   service?: string | null
   message?: string | null
+  source?: string | null
   offerSnapshot?: string | null
   createdAt: string
   telegramStatus?: LeadNotificationStatuses['telegramStatus']
@@ -34,6 +35,7 @@ export const toLeadForNotification = (value: Record<string, unknown>): LeadForNo
     email: typeof value.email === 'string' ? value.email : null,
     service: typeof value.service === 'string' ? value.service : null,
     message: typeof value.message === 'string' ? value.message : null,
+    source: typeof value.source === 'string' ? value.source : null,
     createdAt: value.createdAt,
     offerSnapshot: typeof value.offerSnapshot==='string' ? value.offerSnapshot : null,
     telegramStatus: value.telegramStatus === 'sent' || value.telegramStatus === 'failed'
@@ -78,12 +80,31 @@ const leadAdminURL = (id: string | number): string | undefined => {
   }
 }
 
+const feedbackDetails = (lead: LeadForNotification): string => {
+  const site = new URL(process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://ritualgroup24.ru')
+  return [
+    '🔔 Новая заявка — обратная связь',
+    '',
+    `👤 Имя: ${lead.name}`,
+    `📞 Телефон: ${lead.phone}`,
+    ...(lead.email ? [`📧 Email: ${lead.email}`] : []),
+    ...(lead.message ? [`💬 Сообщение: ${lead.message}`] : []),
+    `📍 Источник: ${site.origin}${lead.source}`,
+    `🌐 Сайт: ${site.hostname}`,
+    `🕒 Дата и время: ${new Date(lead.createdAt).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' })} МСК`,
+    `🆔 Заявка: ${lead.id}`,
+  ].join('\n')
+}
+
 export const sendTelegramLeadNotification = async (lead: LeadForNotification): Promise<void> => {
-  const token = lead.offerSnapshot ? process.env.TELEGRAM_CHAT_BOT_TOKEN : process.env.TELEGRAM_BOT_TOKEN
-  const chatId = lead.offerSnapshot ? process.env.TELEGRAM_CHAT_GROUP_ID : process.env.TELEGRAM_CHAT_ID
+  const feedback = !lead.offerSnapshot && /#(?:feedback|callback)$/.test(lead.source ?? '')
+  const leadBotConfigured = process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
+  const useChatGroup = lead.offerSnapshot || (feedback && !leadBotConfigured)
+  const token = useChatGroup ? process.env.TELEGRAM_CHAT_BOT_TOKEN : process.env.TELEGRAM_BOT_TOKEN
+  const chatId = useChatGroup ? process.env.TELEGRAM_CHAT_GROUP_ID : process.env.TELEGRAM_CHAT_ID
   if (!token || !chatId) throw new Error('Telegram is not configured')
 
-  const details = leadDetails(lead)
+  const details = feedback ? feedbackDetails(lead) : leadDetails(lead)
   const adminURL = leadAdminURL(lead.id)
   const message = `<b>${escapeHTML(details.split('\n')[0])}</b>\n${details
     .split('\n')
