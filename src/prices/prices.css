@@ -163,7 +163,53 @@
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 2rem;
-  align-items: start;
+  align-items: stretch;
+  overflow-wrap: anywhere;
+}
+.calc-catalog,
+.estimate-summary {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid #dcd6ca;
+  border-radius: 0.75rem;
+}
+.estimate-items,
+.calc-options {
+  scrollbar-width: thin;
+  scrollbar-color: #b9b1a2 transparent;
+}
+.estimate-footer {
+  border-top: 1px solid #cfc6b5;
+  padding-top: 0.9rem;
+}
+.estimate-footer > p {
+  margin: 0 0 0.65rem;
+}
+.estimate-summary h3 {
+  margin: 0;
+}
+.estimate-items {
+  padding: 0.3rem;
+}
+@media (min-width: 801px) {
+  .price-calculator {
+    height: 46rem;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .calc-catalog,
+  .estimate-summary {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .price-calculator .calc-options,
+  .estimate-items {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
 }
 .calc-options {
   max-height: 32rem;
@@ -197,10 +243,23 @@
 }
 .estimate-line {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.35rem;
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, auto);
+  gap: 0.5rem 0.8rem;
   border-bottom: 1px solid #cfc6b5;
-  padding: 0.75rem 0;
+  padding: 0.9rem 0;
+}
+.estimate-line:last-child {
+  border-bottom: 0;
+}
+.estimate-line > button {
+  justify-self: start;
+  align-self: end;
+  cursor: pointer;
+}
+.page-prices .estimate-line > button {
+  background: transparent;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.86rem;
 }
 .estimate-line label {
   font-size: 0.82rem;

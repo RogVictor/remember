@@ -243,7 +243,7 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
   }
   return (
     <div className="price-calculator">
-      <div>
+      <div className="calc-catalog">
         <label>
           Найти в калькуляторе
           <input
@@ -299,80 +299,84 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
         {estimate ? (
           <>
             <p>Выбрано позиций · {selection.length}</p>
-            {estimate.lines.map((l) => (
-              <div key={l.id} className="estimate-line">
-                <strong>{l.title}</strong>
-                <label>
-                  Количество ({l.unit})
-                  <input
-                    type="number"
-                    min={1}
-                    max={items.find((i) => i.id === l.id)?.quantityLimit}
-                    step={1}
-                    value={l.quantity}
-                    onChange={(e) =>
-                      change(
-                        selection.map((s) =>
-                          s.id === l.id ? { ...s, quantity: e.target.valueAsNumber } : s,
-                        ),
-                      )
-                    }
-                  />
-                </label>
-                <span>
-                  {l.subtotal}
-                  {l.clarification && (
-                    <small className="price-rule">Возможно пересечение состава. Требуется уточнение.</small>
-                  )}
-                </span>
+            <div className="estimate-items">
+              {estimate.lines.map((l) => (
+                <div key={l.id} className="estimate-line">
+                  <strong>{l.title}</strong>
+                  <label>
+                    Количество ({l.unit})
+                    <input
+                      type="number"
+                      min={1}
+                      max={items.find((i) => i.id === l.id)?.quantityLimit}
+                      step={1}
+                      value={l.quantity}
+                      onChange={(e) =>
+                        change(
+                          selection.map((s) =>
+                            s.id === l.id ? { ...s, quantity: e.target.valueAsNumber } : s,
+                          ),
+                        )
+                      }
+                    />
+                  </label>
+                  <span>
+                    {l.subtotal}
+                    {l.clarification && (
+                      <small className="price-rule">Возможно пересечение состава. Требуется уточнение.</small>
+                    )}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => change(selection.filter((s) => s.id !== l.id))}
+                    aria-label={'Удалить ' + l.title}
+                  >
+                    Удалить
+                  </button>
+                </div>
+              ))}
+              {estimate.lines.some((l) => l.min === null) && (
+                <p>
+                  Дополнительно рассчитываются ·{' '}
+                  {estimate.lines
+                    .filter((l) => l.min === null)
+                    .map((l) => l.title)
+                    .join(', ')}
+                </p>
+              )}
+            </div>
+            <footer className="estimate-footer">
+              <p>
+                Сумма рассчитанных позиций<strong className="estimate-total">{estimate.total}</strong>
+              </p>
+              {estimate.market && (
+                <p>Предварительный расчёт по рыночным ориентирам. Стоимость уточнит специалист.</p>
+              )}
+              <CallbackButton
+                key={estimateVersion(estimate)}
+                label={exact}
+                source="/prices"
+                estimate={{ selection, version: estimateVersion(estimate), total: estimate.total }}
+              />
+              <div className="price-actions">
+                <button type="button" onClick={copyEstimate}>
+                  {copy}
+                </button>
                 <button
                   type="button"
-                  onClick={() => change(selection.filter((s) => s.id !== l.id))}
-                  aria-label={'Удалить ' + l.title}
+                  onClick={() => {
+                    change([])
+                    setFeedback('')
+                  }}
                 >
-                  Удалить
+                  Сбросить расчёт
                 </button>
               </div>
-            ))}
-            {estimate.lines.some((l) => l.min === null) && (
-              <p>
-                Дополнительно рассчитываются ·{' '}
-                {estimate.lines
-                  .filter((l) => l.min === null)
-                  .map((l) => l.title)
-                  .join(', ')}
-              </p>
-            )}
-            <p>
-              Сумма рассчитанных позиций<strong className="estimate-total">{estimate.total}</strong>
-            </p>
-            {estimate.market && (
-              <p>Предварительный расчёт по рыночным ориентирам. Стоимость уточнит специалист.</p>
-            )}
-            <CallbackButton
-              key={estimateVersion(estimate)}
-              label={exact}
-              source="/prices"
-              estimate={{ selection, version: estimateVersion(estimate), total: estimate.total }}
-            />
-            <div className="price-actions">
-              <button type="button" onClick={copyEstimate}>
-                {copy}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  change([])
-                  setFeedback('')
-                }}
-              >
-                Сбросить расчёт
-              </button>
-            </div>
-            <span role="status">{feedback}</span>
+              <span role="status">{feedback}</span>
+            </footer>
           </>
         ) : selection.length ? (
-          <div>
+          <div className="estimate-items">
             {selection.map((row) => {
               const title = items.find((i) => i.id === row.id)?.title || 'Тариф №' + row.id
               return (
