@@ -65,6 +65,9 @@
 .service-price {
   background: #f3f0e9;
   border-radius: 0.75rem;
+}
+.price-card,
+.service-price {
   overflow: hidden;
 }
 .price-card > div,
@@ -179,11 +182,45 @@
   scrollbar-color: #b9b1a2 transparent;
 }
 .estimate-footer {
-  border-top: 1px solid #cfc6b5;
-  padding-top: 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--wine-dark);
+  color: white;
+  padding: 1rem;
 }
-.estimate-footer > p {
+.estimate-summary .estimate-footer > p {
   margin: 0 0 0.65rem;
+  color: #e2d5d7;
+}
+.estimate-footer .estimate-total {
+  margin-top: 0.2rem;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  line-height: 1.2;
+  color: white;
+}
+.estimate-footer > .btn {
+  background: white;
+  color: var(--wine-dark);
+  border-color: white;
+}
+.estimate-footer > .btn:hover {
+  background: var(--beige);
+  border-color: var(--beige);
+}
+.estimate-footer .price-actions {
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+.page-prices .estimate-footer .price-actions button {
+  background: transparent;
+  border-color: #c9aeb3;
+  color: white;
+}
+.page-prices .estimate-footer .price-actions button:hover {
+  background: var(--wine);
+}
+.estimate-footer > .btn:focus-visible,
+.estimate-footer .price-actions button:focus-visible {
+  outline-color: white;
 }
 .estimate-summary h3 {
   margin: 0;
@@ -209,6 +246,9 @@
     max-height: none;
     overflow-y: auto;
     scrollbar-gutter: stable;
+  }
+  .estimate-summary > :not(.estimate-items) {
+    flex: none;
   }
 }
 .calc-options {

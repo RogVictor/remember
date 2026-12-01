@@ -345,7 +345,7 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
                 </p>
               )}
             </div>
-            <footer className="estimate-footer">
+            <div className="estimate-footer">
               <p>
                 Сумма рассчитанных позиций<strong className="estimate-total">{estimate.total}</strong>
               </p>
@@ -373,7 +373,7 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
                 </button>
               </div>
               <span role="status">{feedback}</span>
-            </footer>
+            </div>
           </>
         ) : selection.length ? (
           <div className="estimate-items">
