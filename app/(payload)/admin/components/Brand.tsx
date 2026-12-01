@@ -20,6 +20,7 @@ export function NavBrand() {
       <Link className="nav__link" href="/admin/about" prefetch={false}><span className="nav__link-label">О компании</span></Link>
       <Link className="nav__link" href="/admin/info" prefetch={false}><span className="nav__link-label">Настройки /info и SEO</span></Link>
       <Link className="nav__link" href="/admin/prices" prefetch={false}><span className="nav__link-label">Цены и расчёт стоимости</span></Link>
+      <Link className="nav__link" href="/admin/funeral" prefetch={false}><span className="nav__link-label">Готовые комплексы похорон</span></Link>
     </>
   )
 }
