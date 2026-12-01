@@ -2,13 +2,12 @@ import { Fragment } from 'react'
 import Link from 'next/link'
 import SiteApp from '@/SiteApp'
 import { staticMetadata, staticSeoInput } from '@/seo/public'
-import { CallbackForm } from '@/CallbackForm'
-import { getCompanySettings, getServiceCatalog } from '@/lib/cms'
+import { DiscussPackage, FuneralCallback, PackageSelection } from '@/funeral/PackageSelection'
+import { getCompanySettings, getServiceCatalog, getStaticSeo } from '@/lib/cms'
 import { JsonLd } from '@/seo/JsonLd'
 import { offers, settings } from '@/funeral/data'
 import {
   Comparison,
-  OfferCard,
   Info,
   Photo,
   Questions,
@@ -19,6 +18,7 @@ import {
   funeralIntro,
   funeralSteps,
   formats,
+  money,
   sections,
 } from '@/funeral/model'
 import '@/funeral/funeral.css'
@@ -32,12 +32,13 @@ export default async function Page({
 }) {
   const params = await searchParams
   const format = params.format === 'cremation' ? 'cremation' : 'burial'
-  const [list, s, company, catalog, seo] = await Promise.all([
+  const [list, s, company, catalog, seo, pageSettings] = await Promise.all([
     offers({ format }),
     settings(),
     getCompanySettings(),
     getServiceCatalog(),
     staticSeoInput('/funeral'),
+    getStaticSeo('/funeral'),
   ])
   const title = s.heading || funeralTitle
   const intro = s.intro || funeralIntro
@@ -86,25 +87,22 @@ export default async function Page({
             </a>
           ))}
         </nav>
-        {list.length ? (
-          <div className="funeral-grid">
-            {list.map((o) => (
-              <OfferCard key={o.id} offer={o} links={catalog.serviceLinks} />
-            ))}
-          </div>
-        ) : (
-          <div className="note">
-            <strong>Индивидуальный подбор услуг · {formats[format]}</strong>
-            <p>
-              Итоговая стоимость зависит от выбранных услуг и принадлежностей.
-              Специалист уточнит пожелания семьи и согласует перечень и расходы
-              до оформления.
-            </p>
-            <a href={has('callback') ? '#callback' : '/contacts#callback'}>
-              Обсудить состав услуг
-            </a>
-          </div>
-        )}
+        <div className="funeral-grid">
+          {pageSettings?.funeralPackages?.filter(card => card.visible !== false && card.format === format).map(card => (
+            <article className="funeral-package" key={card.id} data-recommended={card.recommended || undefined}>
+              <h3>{card.title}</h3>
+              {card.recommended && <small>Рекомендуемый комплекс</small>}
+              <p>{card.description}</p>
+              <PackageList title="Что включено" text={card.included} />
+              <PackageList title="Что можно добавить" text={card.optional} />
+              <div className="funeral-package-action">
+                <strong className="funeral-price">от {money(card.amount)}</strong>
+                {has('callback') && <DiscussPackage message={formats[format] + ' · ' + card.title + ' · от ' + money(card.amount)} />}
+              </div>
+            </article>
+          ))}
+        </div>
+        {pageSettings?.funeralExpenses && <p className="funeral-expenses">{pageSettings.funeralExpenses}</p>}
       </section>
     ),
     comparison: (heading: string) => (
@@ -192,13 +190,7 @@ export default async function Page({
       />
     ),
     faq: (heading: string) => <Questions title={heading} faq={s.faq} />,
-    callback: (heading: string) => (
-      <CallbackForm
-        heading={heading}
-        id="callback"
-        source={'/funeral?format=' + format}
-      />
-    ),
+    callback: () => <FuneralCallback source={'/funeral?format=' + format} />,
   }
   return (
     <SiteApp page="funeral" cmsTitle={title}>
@@ -249,12 +241,19 @@ export default async function Page({
         <Link className="funeral-guide" href="/chto-delat-esli-umer-chelovek">
           Что делать, если умер человек? <span aria-hidden="true">→</span>
         </Link>
-        {layout.map((row) => (
+        <PackageSelection key={format}>{layout.map((row) => (
           <Fragment key={row.key}>
             {render[row.key](row.heading || sections[row.key])}
           </Fragment>
-        ))}
+        ))}</PackageSelection>
       </div>
     </SiteApp>
   )
+}
+
+function PackageList({ title, text }: { title: string; text?: string | null }) {
+  const lines = text?.split('\n').map(line => line.trim()).filter(Boolean)
+  return lines?.length ? <><h4>{title}</h4><ul>
+    {lines.map((line, i) => <li key={i}>{line}</li>)}
+  </ul></> : null
 }

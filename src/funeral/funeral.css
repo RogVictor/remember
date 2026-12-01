@@ -92,6 +92,23 @@
   border: 1px solid var(--line);
   background: white;
 }
+.funeral-package {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(16px, 2vw, 28px);
+  background: white;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.funeral-package[data-recommended] { border-top: 3px solid var(--wine); }
+.funeral-package h3 { margin: 0; font: 26px Georgia, serif; }
+.funeral-package small { color: var(--wine); margin-top: 6px; }
+.funeral-package h4 { margin: 16px 0 6px; }
+.funeral-package ul { padding-inline-start: 1.2em; margin: 0; }
+.funeral-package li + li { margin-top: 5px; }
+.funeral-package-action { margin-top: auto; }
+.funeral-package .btn { display: block; text-align: center; }
+.funeral-expenses { color: var(--muted); margin-top: 20px; }
 .funeral-card[data-category='vip'] {
   border-top: 3px solid var(--wine);
 }

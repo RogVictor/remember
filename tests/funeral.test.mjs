@@ -7,6 +7,8 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import test from 'node:test'
 import { getPayload } from 'payload'
 import { displayPrice } from '../src/funeral/model.ts'
+import initialPackages from '../scripts/funeral/offers.json' with { type: 'json' }
+import { seedFuneralPackages } from '../scripts/funeral/seed.ts'
 
 test('funeral catalogue, publication, backlinks and estimate delivery', async (t) => {
   const db = new URL(process.env.FUNERAL_TEST_DATABASE_URL)
@@ -178,6 +180,9 @@ test('funeral catalogue, publication, backlinks and estimate delivery', async (t
         TELEGRAM_CHAT_WEBHOOK_SECRET: '',
         TELEGRAM_CHAT_PROXY_URL: '',
         CHAT_FIXTURE_URL: 'http://127.0.0.1:' + telegram.address().port,
+        TELEGRAM_BOT_TOKEN: '713:test-chat-fixture',
+        TELEGRAM_CHAT_ID: '-10098765',
+        TELEGRAM_PROXY_URL: '',
         SMTP_HOST: '',
       },
     },
@@ -205,6 +210,32 @@ test('funeral catalogue, publication, backlinks and estimate delivery', async (t
   assert.ok(
     formatPage.includes(cremation.title) && !formatPage.includes(updated.title),
   )
+  const offerSection = html => html.split('id="offers"')[1].split('</section>')[0]
+  for (const format of ['burial', 'cremation']) {
+    const section = offerSection(await html('/funeral?format=' + format))
+    assert.equal(section.match(/class="funeral-package"/g)?.length, 3)
+    for (const card of initialPackages.filter(card => card.format === format)) {
+      assert.ok(section.includes(card.title))
+      assert.ok(section.includes(card.amount.toLocaleString('ru-RU')))
+      for (const line of (card.included + '\n' + card.optional).split('\n')) assert.ok(section.includes(line))
+    }
+  }
+  const lookup = { collection: 'site-seo', where: { route: { equals: '/funeral' } }, depth: 0 }
+  const settings = (await payload.find(lookup)).docs[0]
+  const cards = structuredClone(settings.funeralPackages).reverse()
+  cards[0] = { ...cards[0], format: 'burial', title: 'Тестовая карточка', amount: 55500,
+    included: 'Основная позиция', optional: 'Добавочная позиция', description: 'Описание', recommended: true }
+  cards[1].visible = false
+  await edit('site-seo', settings.id, { funeralPackages: cards, funeralExpenses: 'Расходы уточняются.', _status: 'published' })
+  await seedFuneralPackages(payload.db.drizzle)
+  const reopened = (await payload.find({ ...lookup, draft: true })).docs[0]
+  assert.deepEqual(reopened.funeralPackages, cards)
+  assert.equal(reopened.funeralExpenses, 'Расходы уточняются.')
+  const sorted = offerSection(await html('/funeral'))
+  assert.deepEqual(Array.from(sorted.matchAll(/<h3>(.*?)<\/h3>/g), match => match[1]),
+    cards.filter(card => card.format === 'burial' && card.visible).map(card => card.title))
+  assert.equal(offerSection(await html('/funeral?format=cremation')).match(/class="funeral-package"/g)?.length, 1)
+  await edit('site-seo', settings.id, { funeralPackages: settings.funeralPackages, funeralExpenses: settings.funeralExpenses })
   const detail = await html('/funeral/fixture')
   assert.ok(
     detail.includes('product-' + product.id) &&
@@ -270,6 +301,16 @@ test('funeral catalogue, publication, backlinks and estimate delivery', async (t
   const lead = await payload.findByID({ collection: 'leads', id })
   assert.ok(lead.offerSnapshot.includes(displayPrice(updated)))
   assert.equal(lead.telegramStatus, 'sent')
+  const packageMessage = 'Кремация · Стандартный · от 74 900 ₽'
+  const packageResponse = await fetch(base + '/api/leads', { method: 'POST', headers: {
+    origin, 'content-type': 'application/json', 'x-real-ip': '192.0.2.7',
+  }, body: JSON.stringify({ name: 'Тест', phone: '70000000000', personalDataConsent: true,
+    requestType: 'price', source: '/funeral?format=cremation', message: packageMessage }) })
+  assert.equal(packageResponse.status, 201)
+  const packageLead = await payload.findByID({ collection: 'leads', id: (await packageResponse.json()).id })
+  assert.equal(packageLead.message, packageMessage)
+  assert.equal(packageLead.telegramStatus, 'sent')
+  assert.ok(messages.at(-1).text.includes(packageMessage))
   successful = false
   const failed = await submit(displayPrice({ ...updated, amount: 140 }))
   assert.equal(failed.status, 201)

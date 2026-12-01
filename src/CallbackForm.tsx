@@ -4,7 +4,9 @@ import { useRef, useState } from 'react'
 import { estimateText, type Estimate, type Selection } from './prices/model'
 export type EstimateRequest = {selection:Selection[];version:string;total:string}
 
-export function CallbackForm({ source = '/contacts#callback', id, feedback = false, offer, heading, estimate }: {
+export function CallbackForm({ source = '/contacts#callback', id, feedback = false, offer, heading, estimate, description, packageMessage }: {
+  description?: string
+  packageMessage?: string
   estimate?: EstimateRequest
   source?: string; id?: string; feedback?: boolean; heading?: string; offer?: {id:number;title:string;price:string}
 }) {
@@ -57,7 +59,8 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
 
   return <form id={id} className="callback" onSubmit={submitLead}>
     {offer ? <><h2>Получить расчёт</h2><p>{offer.title} · {offer.price}</p></> : heading ? <h2>{heading}</h2> : feedback ? <h2>Обратная связь</h2> : <><span>Обратная связь</span><h2>Заказать звонок</h2></>}
-    <p>Оставьте номер — специалист свяжется с вами для консультации.</p>
+    <p>{description ?? 'Оставьте номер — специалист свяжется с вами для консультации.'}</p>
+    {packageMessage && <><p>{packageMessage}</p><input type="hidden" name="message" value={packageMessage}/></>}
     <label>Ваше имя<input name="name" required maxLength={120} placeholder="Как к вам обращаться"/></label>
     <label>Телефон<input name="phone" type="tel" required maxLength={40} placeholder="+7 (___) ___-__-__"/></label>
     <div className="lead-honeypot" hidden aria-hidden="true">
@@ -69,11 +72,11 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
       {revision && <p style={{whiteSpace:'pre-line'}}>{estimateText(revision.snapshot)}</p>}
       <label>Email (по желанию)<input name="email" type="email" maxLength={254}/></label>
       <label>Комментарий<textarea name="message" maxLength={2000}/></label></>}
-    <input type="hidden" name="requestType" value={offer || estimate?'price':'callback'}/>
+    <input type="hidden" name="requestType" value={offer || estimate || packageMessage?'price':'callback'}/>
     <input type="hidden" name="source" value={source}/>
     <label className="consent"><input type="checkbox" name="personalDataConsent" value="true" required/> <span>Согласен на обработку персональных данных в соответствии с <Link href="/legal">политикой конфиденциальности</Link></span></label>
     <button className="btn" type="submit" disabled={submitting || sent || refreshRequired}>
-      {submitting ? 'Отправка…' : sent ? 'Заявка отправлена' : revision ? 'Подтвердить обновлённый расчёт' : offer || estimate ? 'Получить расчёт' : 'Заказать звонок'}
+      {submitting ? 'Отправка…' : sent ? 'Заявка отправлена' : revision ? 'Подтвердить обновлённый расчёт' : offer || estimate || packageMessage !== undefined ? 'Получить расчёт' : 'Заказать звонок'}
     </button>
     {sent && <p className="success" role="status">Спасибо! Заявка сохранена, специалист свяжется с вами.</p>}
     {error && <p className="error" role="alert">{error}</p>}

@@ -894,6 +894,23 @@ export interface SiteSeo {
         }[]
       | null;
   };
+  funeralExpenses?: string | null;
+  /**
+   * Перетащите карточки, чтобы изменить порядок.
+   */
+  funeralPackages?:
+    | {
+        format: 'burial' | 'cremation';
+        title: string;
+        description: string;
+        amount: number;
+        included: string;
+        optional?: string | null;
+        recommended?: boolean | null;
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   route:
     | '/chto-delat-esli-umer-chelovek'
     | '/'
@@ -2012,6 +2029,20 @@ export interface SiteSeoSelect<T extends boolean = true> {
               file?: T;
               id?: T;
             };
+      };
+  funeralExpenses?: T;
+  funeralPackages?:
+    | T
+    | {
+        format?: T;
+        title?: T;
+        description?: T;
+        amount?: T;
+        included?: T;
+        optional?: T;
+        recommended?: T;
+        visible?: T;
+        id?: T;
       };
   route?: T;
   home?:

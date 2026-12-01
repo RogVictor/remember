@@ -13,6 +13,7 @@ import * as migration_20261130_093740_info_hub from './20261130_093740_info_hub'
 import * as migration_20261130_204628_prices from './20261130_204628_prices';
 import * as migration_20261130_205512_estimate_key from './20261130_205512_estimate_key';
 import * as migration_20261201_093956_compatibility from './20261201_093956_compatibility';
+import * as migration_20261201_162720_funeral_packages from './20261201_162720_funeral_packages';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261201_093956_compatibility.up,
     down: migration_20261201_093956_compatibility.down,
-    name: '20261201_093956_compatibility'
+    name: '20261201_093956_compatibility',
+  },
+  {
+    up: migration_20261201_162720_funeral_packages.up,
+    down: migration_20261201_162720_funeral_packages.down,
+    name: '20261201_162720_funeral_packages'
   },
 ];
