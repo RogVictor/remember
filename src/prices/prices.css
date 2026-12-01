@@ -1,0 +1,263 @@
+.page-prices {
+  color: #292e2b;
+  padding-bottom: 3rem;
+}
+.prices-section {
+  margin: clamp(2rem, 5vw, 4.5rem) 0;
+  scroll-margin-top: 6rem;
+}
+.prices-section .price-heading {
+  max-width: 78ch;
+  margin-bottom: 1.35rem;
+}
+.prices-section h2,
+.service-price h2 {
+  font-size: clamp(1.65rem, 3vw, 2.45rem);
+  line-height: 1.15;
+  margin: 0.4rem 0 0.75rem;
+}
+.prices-section h3 {
+  font-size: 1.16rem;
+  margin: 0.55rem 0;
+}
+.prices-section p {
+  white-space: pre-line;
+  line-height: 1.6;
+  margin: 0.65rem 0;
+}
+.prices-section svg {
+  color: #847253;
+}
+.prices-hero {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: clamp(1rem, 4vw, 4rem);
+  align-items: center;
+  margin-top: 1.5rem;
+}
+.prices-hero h1 {
+  font-size: clamp(2rem, 4.1vw, 3.65rem);
+  line-height: 1.05;
+  margin: 0 0 1rem;
+}
+.price-picture {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.85;
+  object-fit: cover;
+  border-radius: 0.6rem;
+  display: block;
+}
+.prices-hero .price-picture {
+  aspect-ratio: 1.22;
+}
+.price-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.prices-factors .price-grid,
+.prices-steps .price-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.price-card,
+.estimate-summary,
+.service-price {
+  background: #f3f0e9;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.price-card > div,
+.estimate-summary,
+.service-price {
+  padding: clamp(1rem, 2vw, 1.6rem);
+}
+.price-card .price-picture {
+  border-radius: 0;
+}
+.prices-section a,
+.service-price a {
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+.price-actions,
+.price-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1rem;
+}
+.page-prices button:not(.btn),
+.page-prices select,
+.page-prices input:not([type='checkbox']) {
+  border: 1px solid #b6ad9a;
+  border-radius: 0.4rem;
+  background: white;
+  color: inherit;
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+}
+.price-controls {
+  align-items: end;
+  margin-bottom: 1rem;
+}
+.page-prices label {
+  display: grid;
+  gap: 0.3rem;
+}
+.price-controls label:first-child {
+  flex: 1;
+}
+.page-prices :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.tariff-list details,
+.prices-faq details {
+  border-bottom: 1px solid #d5d0c5;
+}
+.prices-section summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 1rem 0.35rem;
+}
+.tariff-list summary svg {
+  vertical-align: middle;
+  margin: 0 0.75rem;
+}
+.tariff-list summary small {
+  margin-left: 1em;
+}
+.tariff-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.48fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem;
+  border-top: 1px solid #e9e5dd;
+}
+.tariff-row p,
+.tariff-amount small,
+.calc-options small {
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+.tariff-amount small,
+.calc-options small,
+.estimate-total {
+  display: block;
+}
+.tariff-amount strong,
+.estimate-total {
+  font-size: 1.22rem;
+}
+.prices-note,
+.prices-support,
+.prices-contact {
+  padding: clamp(1.2rem, 3vw, 2.4rem);
+  border-radius: 0.75rem;
+  background: #f3f0e9;
+}
+.price-calculator {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+.calc-options {
+  max-height: 32rem;
+  overflow: auto;
+  margin-top: 1rem;
+}
+.calc-options fieldset {
+  border: 0;
+  padding: 1rem 0.4rem;
+}
+.calc-options legend {
+  font-weight: 700;
+}
+.calc-options label {
+  display: flex;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.45rem;
+}
+.estimate-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem;
+  border-bottom: 1px solid #cfc6b5;
+  padding: 0.75rem 0;
+}
+.estimate-line label {
+  font-size: 0.82rem;
+}
+.estimate-line input {
+  width: 5rem;
+}
+.service-price {
+  margin: 1.2rem 0;
+}
+.price-actions button,
+.tariff-row button {
+  cursor: pointer;
+}
+.page-prices :focus-visible,
+.service-price :focus-visible {
+  outline: 3px solid #735e36;
+  outline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .price-grid,
+  .prices-factors .price-grid,
+  .prices-steps .price-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .price-calculator,
+  .prices-hero {
+    grid-template-columns: 1fr;
+  }
+  .prices-hero .price-picture {
+    max-height: 15rem;
+  }
+  .price-controls > * {
+    flex: 1 1 14rem;
+  }
+  .tariff-row {
+    grid-template-columns: 1fr auto;
+  }
+  .tariff-row > div:first-child {
+    grid-column: 1/-1;
+  }
+  .calc-options {
+    max-height: 20rem;
+  }
+}
+@media (max-width: 520px) {
+  .price-grid,
+  .prices-steps .price-grid,
+  .prices-factors .price-grid {
+    grid-template-columns: 1fr;
+  }
+  .tariff-row {
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+  }
+  .price-controls label {
+    width: 100%;
+  }
+  .prices-section {
+    margin: 2rem 0;
+  }
+  .prices-hero {
+    margin-top: 1rem;
+  }
+  .price-actions {
+    align-items: start;
+  }
+  .estimate-summary {
+    position: static;
+  }
+}

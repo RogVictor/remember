@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import SiteApp from '@/SiteApp'
-import { getCompanySettings, getStaticSeo, hasInfoConfiguration } from '@/lib/cms'
+import { getCompanySettings, getStaticSeo, hasSectionConfiguration } from '@/lib/cms'
 import { Hub } from '@/info/Hub'
 import { getMaterials } from '@/info/data'
 import { JsonLd } from '@/seo/JsonLd'
@@ -13,7 +13,7 @@ export const generateMetadata = staticMetadata('/info')
 
 export default async function Page() {
   const [settings, company, input] = await Promise.all([getStaticSeo('/info'), getCompanySettings(), staticSeoInput('/info')])
-  if (!settings && await hasInfoConfiguration()) notFound()
+  if (!settings && await hasSectionConfiguration('/info')) notFound()
   // Keep the pre-migration directory available until a configuration is published.
   const sections = settings?.infoInitialized ? settings.infoSections || [] : [
     { blockType: 'infoArticles' as const, title: 'Полезные материалы' },

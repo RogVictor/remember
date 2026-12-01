@@ -1,6 +1,8 @@
 import 'server-only'
 
 import nodemailer from 'nodemailer'
+import { FormData } from 'undici'
+import { estimateText, type Estimate } from '../prices/model'
 import type { LeadNotificationStatuses } from './lead-flow'
 import { requestTelegram } from './telegram-api.mjs'
 
@@ -13,6 +15,7 @@ export type LeadForNotification = {
   message?: string | null
   source?: string | null
   offerSnapshot?: string | null
+  estimateSnapshot?: Estimate | null
   createdAt: string
   telegramStatus?: LeadNotificationStatuses['telegramStatus']
   emailStatus?: LeadNotificationStatuses['emailStatus']
@@ -37,6 +40,7 @@ export const toLeadForNotification = (value: Record<string, unknown>): LeadForNo
     message: typeof value.message === 'string' ? value.message : null,
     source: typeof value.source === 'string' ? value.source : null,
     createdAt: value.createdAt,
+    estimateSnapshot: value.estimateSnapshot && typeof value.estimateSnapshot==='object' && 'lines' in value.estimateSnapshot ? value.estimateSnapshot as Estimate : null,
     offerSnapshot: typeof value.offerSnapshot==='string' ? value.offerSnapshot : null,
     telegramStatus: value.telegramStatus === 'sent' || value.telegramStatus === 'failed'
       ? value.telegramStatus
@@ -56,7 +60,12 @@ const escapeHTML = (value: string): string =>
     "'": '&#39;',
   })[character] ?? character)
 
-const leadDetails = (lead: LeadForNotification): string => [
+const leadDetails = (lead: LeadForNotification): string => lead.estimateSnapshot ? [
+  'Новый запрос расчёта стоимости · №'+lead.id, 'Имя: '+lead.name, 'Телефон: '+lead.phone, lead.email, estimateText(lead.estimateSnapshot),
+  ...lead.estimateSnapshot.lines.map(l=>'Услуга №'+l.service+' · тариф №'+l.id+' · '+l.title),
+  lead.message, 'Источник: '+lead.source, process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL,
+  new Date(lead.createdAt).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК',
+].filter(Boolean).join('\n') : [
   `${lead.offerSnapshot ? "Новая заявка на организацию похорон" : "Заявка"} №${lead.id}`,
   ...(lead.offerSnapshot ? [lead.offerSnapshot] : []),
   `Имя: ${lead.name}`,
@@ -97,15 +106,28 @@ const feedbackDetails = (lead: LeadForNotification): string => {
 }
 
 export const sendTelegramLeadNotification = async (lead: LeadForNotification): Promise<void> => {
-  const feedback = !lead.offerSnapshot && /#(?:feedback|callback)$/.test(lead.source ?? '')
+  const feedback = !lead.estimateSnapshot && !lead.offerSnapshot && /#(?:feedback|callback)$/.test(lead.source ?? '')
   const leadBotConfigured = process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
-  const useChatGroup = lead.offerSnapshot || (feedback && !leadBotConfigured)
+  const useChatGroup = lead.offerSnapshot || ((feedback || lead.estimateSnapshot) && !leadBotConfigured)
   const token = useChatGroup ? process.env.TELEGRAM_CHAT_BOT_TOKEN : process.env.TELEGRAM_BOT_TOKEN
   const chatId = useChatGroup ? process.env.TELEGRAM_CHAT_GROUP_ID : process.env.TELEGRAM_CHAT_ID
   if (!token || !chatId) throw new Error('Telegram is not configured')
 
   const details = feedback ? feedbackDetails(lead) : leadDetails(lead)
   const adminURL = leadAdminURL(lead.id)
+  if (lead.estimateSnapshot) {
+    const full = details + (adminURL ? '\n'+adminURL : '')
+    const attachment = new FormData()
+    if (full.length > 4000) {
+      attachment.set('chat_id',chatId)
+      attachment.set('caption','Запрос расчёта №'+lead.id+' · '+lead.estimateSnapshot.total)
+      attachment.set('document',new Blob([full],{type:'text/plain;charset=utf-8'}),'estimate-'+lead.id+'.txt')
+    }
+    const response = full.length > 4000 ? await requestTelegram(token,'sendDocument',attachment)
+      : await requestTelegram(token,'sendMessage',{chat_id:chatId,text:full})
+    if (!response.ok || !(await response.json() as {ok?:boolean})?.ok) throw new Error('Telegram notification failed')
+    return
+  }
   const message = `<b>${escapeHTML(details.split('\n')[0])}</b>\n${details
     .split('\n')
     .slice(1)

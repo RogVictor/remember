@@ -1,4 +1,5 @@
 export type CMSPrice = {
+  tariffLabel?: string
   price: number | null
   priceMax: number | null
   priceMin: number | null

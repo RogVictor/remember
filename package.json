@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "prices:seed": "node --import=./scripts/payload-cli-loader.mjs scripts/prices/seed.mjs",
+    "test:prices": "node --import=./scripts/payload-cli-loader.mjs --test --test-force-exit tests/prices.test.mjs",
+    "test:prices:seed": "node --import=./scripts/payload-cli-loader.mjs --test --test-force-exit tests/prices-seed.test.mjs",
     "about:seed": "node --import=./scripts/payload-cli-loader.mjs scripts/about/seed.mjs",
     "info:seed": "node --import=./scripts/payload-cli-loader.mjs scripts/info/seed.mjs",
     "test:info": "node --import=./scripts/payload-cli-loader.mjs --test --test-force-exit tests/info.test.mjs",
@@ -33,6 +36,7 @@
     "next": "~16.3.3",
     "nodemailer": "^10.1.7",
     "payload": "^3.0.0",
+    "pdfkit": "^0.21.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "sharp": "^0.35.5",

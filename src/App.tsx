@@ -144,7 +144,7 @@ function ServiceGrid({ result, limit }: { result: CMSResult<CMSService>; limit?:
       <h3>{service.title}</h3>
       {service.summary && <p>{service.summary}</p>}
       {service.description && <p>{service.description}</p>}
-      <strong className="catalog-price">{formatPrice(service)}</strong>
+      <strong className="catalog-price">{service.tariffLabel || formatPrice(service)}</strong>
     </article>
 
     return service.linkSlug
@@ -247,7 +247,7 @@ function PriceTable({ result, compact = false }: { result: CMSResult<CMSPriceIte
         {item.unit && <span> / {item.unit}</span>}
       </td>
       <td data-label="Описание">{item.description || '—'}</td>
-      <td data-label="Стоимость">{formatPrice(item)}</td>
+      <td data-label="Стоимость">{item.tariffLabel || formatPrice(item)}</td>
     </tr>
   )}</tbody></table></div>
 }
@@ -372,7 +372,7 @@ export default function App({
   else if(page==='services') content=<CatalogPage company={company} type="services" services={services} products={products}>{children}</CatalogPage>
   else if(page==='products') content=<CatalogPage company={company} type="products" services={services} products={products}/>
   else if(page==='funeral') content=<PageShell company={company} title={cmsTitle || 'Организация похорон'} breadcrumbs={breadcrumbs} aside={false} variant="funeral">{children}</PageShell>
-  else if(page==='prices') content=<PageShell company={company} title="Цены на ритуальные услуги" intro="Актуальные позиции и стоимость услуг из нашего прайс-листа."><PriceTable result={priceItems}/><div className="note price-note"><strong>Обратите внимание</strong><p>Итоговая сумма зависит от выбранного состава услуг, принадлежностей и индивидуальных условий. Точную стоимость специалист согласует до оформления.</p></div></PageShell>
+  else if(page==='prices') content=children ? <main className="page container page-prices"><Breadcrumbs title="Цены"/>{children}</main> : <PageShell company={company} title="Цены на ритуальные услуги" intro="Актуальные позиции и стоимость услуг из нашего прайс-листа."><PriceTable result={priceItems}/><div className="note price-note"><strong>Обратите внимание</strong><p>Итоговая сумма зависит от выбранного состава услуг, принадлежностей и индивидуальных условий. Точную стоимость специалист согласует до оформления.</p></div></PageShell>
   else if(page==='about') content=<main className="container page page-about"><Breadcrumbs title="О компании"/>{children}</main>
   else if(page==='info') content=<main className="page container page-info"><Breadcrumbs title="Полезная информация"/>{children}</main>
   else if(page==='faq') content=<PageShell company={company} title="Часто задаваемые вопросы" intro="Ответы на основные вопросы об организации похорон и работе службы."><FaqList result={faqs}/></PageShell>

@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
-export async function openSectionSettings(route: '/about' | '/info') {
+export async function openSectionSettings(route: '/about' | '/info' | '/prices') {
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
   if (!user) redirect('/admin/login?redirect=' + encodeURIComponent('/admin' + route))

@@ -163,7 +163,7 @@ export const getStaticSeo = cache(async (route: StaticRoute): Promise<SiteSeo | 
   noStore()
   const payload = await getPayload({ config })
   const { docs } = await payload.find({ collection: 'site-seo', depth: 1, draft: false, limit: 1,
-    context: { aboutRendering: route === '/about', infoRendering: route === '/info' },
+    context: { aboutRendering: route === '/about', infoRendering: route === '/info', pricesRendering: route === '/prices' },
     populate: { pages: { slug: true, _status: true } },
     overrideAccess: false, where: { route: { equals: route }, _status: { equals: 'published' } } })
   return (docs[0] as SiteSeo | undefined) ?? null
@@ -171,11 +171,11 @@ export const getStaticSeo = cache(async (route: StaticRoute): Promise<SiteSeo | 
 
 // The fixed /info route predates SiteSeo. Distinguish its original, unconfigured
 // directory from an explicitly unpublished settings record without reading draft content.
-export async function hasInfoConfiguration() {
+export async function hasSectionConfiguration(route: '/info' | '/prices') {
   noStore()
   const payload = await getPayload({ config })
-  const result = await payload.count({ collection: 'site-seo', overrideAccess: true, where: { route: { equals: '/info' } } })
-  return result.totalDocs > 0
+  const result = await payload.count({ collection: 'site-seo', overrideAccess: true, where: { route: { equals: route } } })
+  return result.totalDocs > 0 || (route === '/prices' && await payload.kv.has('ritualgroup24.prices.seed.v1'))
 }
 
 export const getConfirmedLegalDetails = cache(async () => {
@@ -422,7 +422,7 @@ export const getProducts = async (): Promise<CMSResult<CMSProduct>> => {
 export const getPriceItems = async (): Promise<CMSResult<CMSPriceItem>> => {
   noStore()
   try {
-    const docs = await documents('price-items')
+    const docs = (await documents('price-items')).filter(doc => !('service' in doc) || !doc.service)
     return {
       error: false,
       data: docs.flatMap((doc) => {

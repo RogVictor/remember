@@ -93,7 +93,7 @@ const createPriceFieldValidator = (
 ): ((value: unknown, options: { siblingData: unknown }) => true | string) =>
   (value, options) => validatePriceNumberField(field, value, options)
 
-export const createPriceFields = (): Field[] => [
+export const createPriceFields = (tariff = false): Field[] => [
   {
     name: 'priceType',
     type: 'select',
@@ -103,9 +103,25 @@ export const createPriceFields = (): Field[] => [
     options: [
       { label: 'Фиксированная цена', value: 'fixed' },
       { label: 'Диапазон', value: 'range' },
-      { label: 'По запросу', value: 'on-request' },
+      { label: tariff ? 'По запросу (прежний формат)' : 'По запросу', value: 'on-request' },
+      ...(tariff ? [
+        { label: 'От', value: 'from' }, { label: 'По запросу', value: 'request' },
+        { label: 'Бесплатно', value: 'free' }, { label: 'Входит в комплекс', value: 'included' },
+        { label: 'Сторонний тариф', value: 'external' },
+      ] : []),
     ],
-    validate: validatePriceTypeField,
+    validate: (value: unknown, options: {siblingData:unknown}) => {
+      if (tariff) {
+        const row = options.siblingData as PriceData & { includedIn?: unknown }
+        const amounts = value === 'fixed' ? [row.price] : value === 'range' ? [row.priceMin,row.priceMax] : value === 'from' ? [row.priceMin] : []
+        if (amounts.some(n => typeof n === 'number' && (!Number.isSafeInteger(Math.round(n*100)) || Math.round(n*100)/100 !== n || n>1e8))) return 'Введите сумму до 100 млн ₽ с точностью до копейки.'
+        if (value === 'from') return isNonnegativeNumber(row.priceMin) && row.priceMin > 0 || 'Укажите положительную начальную цену.'
+        if (value === 'included') return Boolean(row.includedIn) || 'Укажите комплекс.'
+        if (['request','external','free'].includes(String(value))) return true
+        if (value === 'fixed' && row.price === 0 || value === 'range' && row.priceMin === 0) return 'Для бесплатной услуги выберите тип «Бесплатно».'
+      }
+      return validatePriceTypeField(value, options)
+    },
   },
   {
     name: 'price',
@@ -124,7 +140,7 @@ export const createPriceFields = (): Field[] => [
     label: 'Цена от, ₽',
     validate: createPriceFieldValidator('priceMin'),
     admin: {
-      condition: (_, siblingData) => siblingData?.priceType === 'range',
+      condition: (_, siblingData) => siblingData?.priceType === 'range' || (tariff && siblingData?.priceType === 'from'),
     },
   },
   {

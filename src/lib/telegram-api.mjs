@@ -1,5 +1,5 @@
 // @ts-check
-import { Agent, fetch, ProxyAgent } from 'undici'
+import { Agent, fetch, FormData, ProxyAgent } from 'undici'
 
 const directAgent = new Agent()
 /** @type {ProxyAgent | undefined} */
@@ -31,8 +31,8 @@ function getProxyAgent() {
 
 /**
  * @param {string} token
- * @param {'sendMessage' | 'getMe' | 'getUpdates' | 'setWebhook' | 'getWebhookInfo'} method
- * @param {Record<string, unknown>} [payload]
+ * @param {'sendMessage' | 'sendDocument' | 'getMe' | 'getUpdates' | 'setWebhook' | 'getWebhookInfo'} method
+ * @param {Record<string, unknown> | FormData} [payload]
  */
 export async function requestTelegram(token, method, payload) {
   if (!/^\d+:[A-Za-z0-9_-]+$/.test(token)) throw new Error('invalid_bot_token')
@@ -47,8 +47,7 @@ export async function requestTelegram(token, method, payload) {
     redirect: 'error',
     ...(payload && {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      ...(payload instanceof FormData ? {body:payload} : {headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),
     }),
   }
   try {

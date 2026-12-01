@@ -27,6 +27,8 @@ import { SeoAnalyzer as SeoAnalyzer_eb490e1e244f90749abf42e67d39acbf } from '../
 import { default as default_3fcef134e1d6b8d0503d5fa68e78969c } from '../../../app/(payload)/admin/components/AboutIconPicker'
 import { default as default_0fd2c11c11ad71afda461dd6e925c0b6 } from '../../../app/(payload)/admin/components/InfoLinkPreview'
 import { LinkedSeo as LinkedSeo_eb490e1e244f90749abf42e67d39acbf } from '../../../app/(payload)/admin/components/Seo'
+import { default as default_6c2853096251663b7ff23e687a66b6ff } from '../../../app/(payload)/admin/components/TariffPreview'
+import { default as default_49f3ca2fba3555b2bab0de0f2ab7f628 } from '../../../app/(payload)/admin/components/TariffCategories'
 import { default as default_1302b18c65bffec9dbbb003f5f48f7a1 } from '../../../app/(payload)/admin/components/FuneralReview'
 import { AdminIcon as AdminIcon_e4149f270c1248a497447691509288a3 } from '../../../app/(payload)/admin/components/Brand'
 import { AdminLogo as AdminLogo_e4149f270c1248a497447691509288a3 } from '../../../app/(payload)/admin/components/Brand'
@@ -67,6 +69,8 @@ export const importMap = {
   "/app/(payload)/admin/components/AboutIconPicker#default": default_3fcef134e1d6b8d0503d5fa68e78969c,
   "/app/(payload)/admin/components/InfoLinkPreview#default": default_0fd2c11c11ad71afda461dd6e925c0b6,
   "/app/(payload)/admin/components/Seo#LinkedSeo": LinkedSeo_eb490e1e244f90749abf42e67d39acbf,
+  "/app/(payload)/admin/components/TariffPreview#default": default_6c2853096251663b7ff23e687a66b6ff,
+  "/app/(payload)/admin/components/TariffCategories#default": default_49f3ca2fba3555b2bab0de0f2ab7f628,
   "/app/(payload)/admin/components/FuneralReview#default": default_1302b18c65bffec9dbbb003f5f48f7a1,
   "/app/(payload)/admin/components/Brand#AdminIcon": AdminIcon_e4149f270c1248a497447691509288a3,
   "/app/(payload)/admin/components/Brand#AdminLogo": AdminLogo_e4149f270c1248a497447691509288a3,

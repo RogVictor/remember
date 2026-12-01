@@ -22,7 +22,7 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN apk add --no-cache libc6-compat
+RUN apk add --no-cache libc6-compat font-dejavu
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/app ./app
@@ -37,6 +37,7 @@ COPY --from=builder /app/scripts/payload-cli-loader.mjs ./scripts/payload-cli-lo
 COPY --from=builder /app/scripts/content-v4 ./scripts/content-v4
 COPY --from=builder /app/scripts/about ./scripts/about
 COPY --from=builder /app/scripts/info ./scripts/info
+COPY --from=builder /app/scripts/prices ./scripts/prices
 COPY --from=builder /app/content-import/RitualGroup24-V4-final ./content-import/RitualGroup24-V4-final
 COPY --from=builder /app/scripts/telegram-check.mjs ./scripts/telegram-check.mjs
 COPY --from=builder /app/migrations ./migrations

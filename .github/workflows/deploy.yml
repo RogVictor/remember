@@ -116,9 +116,17 @@ jobs:
 
           echo "Database backup verified: $BACKUP_FILE"
 
+          if ! docker exec "$CURRENT_CONTAINER" test -f /app/scripts/prices/seed.mjs; then
+            docker exec "$CURRENT_CONTAINER" tar -czf - -C /app/media . > "${BACKUP_FILE%.dump}-media.tar.gz"
+            chmod 600 "${BACKUP_FILE%.dump}-media.tar.gz"
+            tar -tzf "${BACKUP_FILE%.dump}-media.tar.gz" > /dev/null
+          fi
           echo "=== Applying database migrations ==="
           APP_IMAGE_TAG="$NEW_TAG" docker compose run \
             --interactive=false --rm --no-deps app npm run payload:migrate
+
+          APP_IMAGE_TAG="$NEW_TAG" docker compose run \
+            --interactive=false --rm --no-deps app npm run prices:seed -- --apply
 
           # Initialize on the upgrade from an image predating the About editor.
           # Keeping this out of subsequent releases respects intentional page removal.

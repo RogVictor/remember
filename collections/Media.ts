@@ -7,7 +7,7 @@ export const Media: CollectionConfig = {
   admin: { group: 'Система' },
   upload: {
     staticDir: process.env.PAYLOAD_MEDIA_DIR || 'media',
-    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'application/pdf'],
     imageSizes: [
       { name: 'thumbnail', width: 400, height: 300, fit: 'cover' },
       { name: 'card', width: 900, height: 700, fit: 'inside' },

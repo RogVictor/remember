@@ -1,26 +1,43 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { estimateText, type Estimate, type Selection } from './prices/model'
+export type EstimateRequest = {selection:Selection[];version:string;total:string}
 
-export function CallbackForm({ source = '/contacts#callback', id, feedback = false, offer, heading }: {
+export function CallbackForm({ source = '/contacts#callback', id, feedback = false, offer, heading, estimate }: {
+  estimate?: EstimateRequest
   source?: string; id?: string; feedback?: boolean; heading?: string; offer?: {id:number;title:string;price:string}
 }) {
+  const key = useRef('')
+  const busy = useRef(false)
+  const [revision, setRevision] = useState<{version:string; snapshot:Estimate} | null>(null)
   const [sent, setSent] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
 
   const submitLead = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy.current || sent) return
+    busy.current = true
     const form = event.currentTarget
     setSubmitting(true)
     setError('')
 
     try {
+      if (estimate && !key.current) key.current = crypto.randomUUID()
       const response = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        body: JSON.stringify({...Object.fromEntries(new FormData(form)), ...(estimate && {
+          selection:estimate.selection, estimateVersion:revision?.version || estimate.version, estimateKey:key.current,
+        })}),
       })
+      if (estimate && response.status===409) {
+        const data = await response.json()
+        if (data.snapshot) setRevision(data)
+        setError(data.message)
+        return
+      }
       if (offer && response.status===409) {
         setError('Предложение изменилось. Обновите страницу и проверьте стоимость.')
         return
@@ -31,6 +48,7 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
     } catch {
       setError('Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.')
     } finally {
+      busy.current = false
       setSubmitting(false)
     }
   }
@@ -45,11 +63,15 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
     </div>
     {offer && <><label>Дополнительные пожелания<textarea name="message" maxLength={2000}/></label>
       <input type="hidden" name="offerId" value={offer.id}/><input type="hidden" name="displayedPrice" value={offer.price}/></>}
-    <input type="hidden" name="requestType" value={offer?'price':'callback'}/>
+    {estimate && <><p>Предварительная сумма · {revision?.snapshot.total || estimate.total}</p>
+      {revision && <p style={{whiteSpace:'pre-line'}}>{estimateText(revision.snapshot)}</p>}
+      <label>Email (по желанию)<input name="email" type="email" maxLength={254}/></label>
+      <label>Комментарий<textarea name="message" maxLength={2000}/></label></>}
+    <input type="hidden" name="requestType" value={offer || estimate?'price':'callback'}/>
     <input type="hidden" name="source" value={source}/>
     <label className="consent"><input type="checkbox" name="personalDataConsent" value="true" required/> <span>Согласен на обработку персональных данных в соответствии с <Link href="/legal">политикой конфиденциальности</Link></span></label>
     <button className="btn" type="submit" disabled={submitting || sent}>
-      {submitting ? 'Отправка…' : sent ? 'Заявка отправлена' : offer ? 'Получить расчёт' : 'Заказать звонок'}
+      {submitting ? 'Отправка…' : sent ? 'Заявка отправлена' : revision ? 'Подтвердить обновлённый расчёт' : offer || estimate ? 'Получить расчёт' : 'Заказать звонок'}
     </button>
     {sent && <p className="success" role="status">Спасибо! Заявка сохранена, специалист свяжется с вами.</p>}
     {error && <p className="error" role="alert">{error}</p>}

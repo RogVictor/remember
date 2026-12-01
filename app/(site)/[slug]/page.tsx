@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import type { SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import { RichText, type JSXConverterArgs, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
 import ServiceArticle from '@/ServiceArticle'
+import { ServicePrice } from '@/prices/ServicePrice'
 import { editorialContent } from '@/lib/article-sections'
 import type { CategoryServicesBlock, Media } from '../../../payload-types'
 import { CallbackForm } from '@/CallbackForm'
@@ -91,6 +92,7 @@ export default async function CMSPageRoute({ params }: PageProps) {
         company={company} breadcrumbs={breadcrumbs} services={services} type={type}
         datePublished={page.editorial ? page.editorialPublishedOn || undefined : undefined}
         dateModified={(page.editorial && page.editorialReviewedOn) || page.updatedAt} />
+      {seo.landingKind==='service' && <ServicePrice path={input.path}/>}
       {page.content && (seo.landingKind
         ? <ServiceArticle content={page.content} converters={converters} related={relatedSection} />
         : <RichText data={page.editorial ? editorialContent(page.content, page.title) : page.content} converters={converters} />)}

@@ -1,0 +1,292 @@
+[
+  {
+    "slug": "pohorony-pod-klyuch",
+    "title": "Похороны под ключ",
+    "priceType": "from",
+    "priceMin": 35000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "organizaciya-zahoroneniya",
+    "title": "Организация захоронения",
+    "priceType": "from",
+    "priceMin": 30000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "organizaciya-kremacii",
+    "title": "Организация кремации",
+    "priceType": "from",
+    "priceMin": 25000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "socialnye-pohorony",
+    "title": "Социальные похороны",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "voennye-pohorony",
+    "title": "Военные похороны",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "prizhiznennyi-dogovor",
+    "title": "Прижизненный договор",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "vyzov-ritualnogo-agenta",
+    "title": "Вызов ритуального агента",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "soprovozhdenie-pohoron",
+    "title": "Сопровождение похорон",
+    "priceType": "from",
+    "priceMin": 5000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "oformlenie-dokumentov-dlya-pohoron",
+    "title": "Оформление документов для похорон",
+    "priceType": "from",
+    "priceMin": 3000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "podgotovka-tela-k-pogrebeniyu",
+    "title": "Подготовка тела к погребению",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "balzamirovanie",
+    "title": "Бальзамирование",
+    "priceType": "from",
+    "priceMin": 8000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "posmertnyi-makiyazh",
+    "title": "Посмертный макияж",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "sanitarnaya-obrabotka-tela",
+    "title": "Санитарная обработка тела",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "zakaz-katafalka",
+    "title": "Заказ катафалка",
+    "priceType": "from",
+    "priceMin": 10000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "transport-dlya-rodstvennikov",
+    "title": "Транспорт для родственников",
+    "priceType": "from",
+    "priceMin": 10000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "perevozka-umershego",
+    "title": "Перевозка умершего",
+    "priceType": "from",
+    "priceMin": 5000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "dostavka-ritualnyh-prinadlezhnostei",
+    "title": "Доставка ритуальных принадлежностей",
+    "priceType": "from",
+    "priceMin": 3000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "perevozka-umershih-po-rossii",
+    "title": "Перевозка умерших по России",
+    "priceType": "from",
+    "priceMin": 45,
+    "unit": "км"
+  },
+  {
+    "slug": "mezhdunarodnaya-perevozka-umershih",
+    "title": "Международная перевозка умерших",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "aviacionnaya-perevozka-umershih",
+    "title": "Авиационная перевозка умерших",
+    "priceType": "from",
+    "priceMin": 45000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "vstrecha-i-otpravka-gruza-200",
+    "title": "Встреча и отправка груза 200",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "rodstvennoe-zahoronenie",
+    "title": "Родственное захоронение",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "kopka-mogily",
+    "title": "Копка могилы",
+    "priceType": "external",
+    "unit": "услуга"
+  },
+  {
+    "slug": "zahoronenie-urny",
+    "title": "Захоронение урны",
+    "priceType": "external",
+    "unit": "услуга"
+  },
+  {
+    "slug": "eksgumaciya-i-perezahoronenie",
+    "title": "Эксгумация и перезахоронение",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "traurnyi-zal",
+    "title": "Траурный зал",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "grazhdanskaya-panihida",
+    "title": "Гражданская панихида",
+    "priceType": "from",
+    "priceMin": 20000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "otpevanie",
+    "title": "Отпевание",
+    "priceType": "from",
+    "priceMin": 5000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "nosilshchiki",
+    "title": "Носильщики",
+    "priceType": "from",
+    "priceMin": 8000,
+    "unit": "бригада"
+  },
+  {
+    "slug": "ceremoniimeister",
+    "title": "Церемониймейстер",
+    "priceType": "from",
+    "priceMin": 6000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "traurnyi-orkestr",
+    "title": "Траурный оркестр",
+    "priceType": "from",
+    "priceMin": 15000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "pravoslavnye-pohorony",
+    "title": "Православные похороны",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "musulmanskie-pohorony",
+    "title": "Мусульманские похороны",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "iudeiskie-pohorony",
+    "title": "Иудейские похороны",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "katolicheskie-pohorony",
+    "title": "Католические похороны",
+    "priceType": "request",
+    "unit": "услуга"
+  },
+  {
+    "slug": "uhod-za-mogilami",
+    "title": "Уход за могилами",
+    "priceType": "from",
+    "priceMin": 3000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "blagoustroistvo-zahoronenii",
+    "title": "Благоустройство захоронений",
+    "priceType": "from",
+    "priceMin": 15000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "izgotovlenie-pamyatnikov",
+    "title": "Изготовление памятников",
+    "priceType": "from",
+    "priceMin": 20000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "ustanovka-pamyatnikov",
+    "title": "Установка памятников",
+    "priceType": "from",
+    "priceMin": 6000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "vozlozhenie-cvetov",
+    "title": "Возложение цветов",
+    "priceType": "from",
+    "priceMin": 2500,
+    "unit": "услуга"
+  },
+  {
+    "slug": "pominki",
+    "title": "Поминки",
+    "priceType": "from",
+    "priceMin": 1000,
+    "unit": "чел."
+  },
+  {
+    "slug": "dezinfekciya-pomeshcheniya",
+    "title": "Дезинфекция помещения после смерти",
+    "priceType": "from",
+    "priceMin": 10000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "foto-i-videosemka-pohoron",
+    "title": "Фото- и видеосъёмка похорон",
+    "priceType": "from",
+    "priceMin": 14000,
+    "unit": "услуга"
+  },
+  {
+    "slug": "online-translyaciya-pohoron",
+    "title": "Онлайн-трансляция похорон",
+    "priceType": "from",
+    "priceMin": 5000,
+    "unit": "услуга"
+  }
+]

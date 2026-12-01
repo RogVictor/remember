@@ -3,6 +3,9 @@ import { formats, groups, states, displayPrice, money } from './model'
 import { offerPath } from './data'
 import { mediaURL } from '../lib/media-url'
 import { landingPath } from '../seo/routes'
+import { getTariffs } from '../prices/data'
+import { formatTariff,isMarket } from '../prices/model'
+import { getStaticSeo } from '../lib/cms'
 
 type Item = NonNullable<FuneralOffer['items']>[number]
 export type Links = Map<number | string, string>
@@ -41,7 +44,7 @@ export function Photo({
     />
   ) : null
 }
-function ItemView({ item, links }: { item: Item; links: Links }) {
+async function ItemView({ item, links }: { item: Item; links: Links }) {
   const ref = item.reference
   const doc =
     typeof ref?.value === 'object' && ref.value?._status === 'published'
@@ -54,6 +57,8 @@ function ItemView({ item, links }: { item: Item; links: Links }) {
         ? '/products#product-' + doc.id
         : undefined
       : links.get(doc.id))
+  const unified = item.showPrice && doc && ref?.relationTo==='services' && (await getStaticSeo('/prices'))?.pricesInitialized
+  const tariff = unified && (await getTariffs()).find(i=>i.service===doc!.id)
   const name = item.label || doc?.title || groups[item.group]
   const alternative =
     typeof item.alternative === 'object' &&
@@ -67,11 +72,12 @@ function ItemView({ item, links }: { item: Item; links: Links }) {
       {item.quantity} {item.unit}
       <small>
         {states[item.state]}
-        {item.showPrice &&
+        {tariff && ' · '+formatTariff(tariff)+' / '+tariff.unit+(isMarket(tariff)?' · рыночный ориентир':'')}
+        {item.showPrice && !unified &&
           doc?.priceType === 'fixed' &&
           doc.price != null &&
           ' · ' + money(doc.price) + ' за единицу'}
-        {item.showPrice &&
+        {item.showPrice && !unified &&
           doc?.priceType === 'range' &&
           doc.priceMin != null &&
           doc.priceMax != null &&

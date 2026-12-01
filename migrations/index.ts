@@ -10,6 +10,8 @@ import * as migration_20261126_004715_funeral_offers from './20261126_004715_fun
 import * as migration_20261126_005525_funeral_section_order from './20261126_005525_funeral_section_order';
 import * as migration_20261126_221152_about_page from './20261126_221152_about_page';
 import * as migration_20261130_093740_info_hub from './20261130_093740_info_hub';
+import * as migration_20261130_204628_prices from './20261130_204628_prices';
+import * as migration_20261130_205512_estimate_key from './20261130_205512_estimate_key';
 
 export const migrations = [
   {
@@ -70,6 +72,16 @@ export const migrations = [
   {
     up: migration_20261130_093740_info_hub.up,
     down: migration_20261130_093740_info_hub.down,
-    name: '20261130_093740_info_hub'
+    name: '20261130_093740_info_hub',
+  },
+  {
+    up: migration_20261130_204628_prices.up,
+    down: migration_20261130_204628_prices.down,
+    name: '20261130_204628_prices',
+  },
+  {
+    up: migration_20261130_205512_estimate_key.up,
+    down: migration_20261130_205512_estimate_key.down,
+    name: '20261130_205512_estimate_key'
   },
 ];

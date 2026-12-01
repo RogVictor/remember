@@ -12,6 +12,9 @@ import { LeadValidationError, normalizeLeadSubmission } from '@/lib/lead-validat
 import { checkLeadRateLimit } from '@/lib/lead-rate-limit'
 import { displayPrice, formats } from '@/funeral/model'
 
+import { estimateTariffs } from '@/prices/data'
+import { calculate, estimateVersion, EstimateError, type Estimate } from '@/prices/model'
+
 export const runtime = 'nodejs'
 
 const MAX_BODY_BYTES = 8192
@@ -103,11 +106,18 @@ export async function POST(request: Request) {
   }
 
   let submission
+  let selection:unknown, version:unknown, estimateKey:string | undefined
   let offerId: number | undefined
   let displayedPrice: unknown
   try {
     const body = await readJsonBody(request)
     submission = normalizeLeadSubmission(body)
+    if (body && typeof body === 'object' && 'selection' in body) {
+      if (!('estimateKey' in body) || typeof body.estimateKey!=='string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.estimateKey) || 'offerId' in body) throw new LeadValidationError('Invalid estimate')
+      estimateKey=body.estimateKey
+      selection=body.selection
+      version='estimateVersion' in body && body.estimateVersion
+    }
     if (body && typeof body==='object' && 'offerId' in body) {
       offerId=Number(body.offerId)
       if (!Number.isSafeInteger(offerId) || offerId<=0) throw new LeadValidationError('Invalid offer')
@@ -127,6 +137,17 @@ export async function POST(request: Request) {
 
   try {
     const payload = await getPayload({ config })
+    const priorReceipt = async () => estimateKey && (await payload.count({collection:'leads',where:{estimateKey:{equals:estimateKey}},overrideAccess:true})).totalDocs > 0
+    if (await priorReceipt()) return NextResponse.json({success:true})
+    let estimateSnapshot:Estimate | undefined
+    if (estimateKey) {
+      const tariffs = await estimateTariffs(submission.source)
+      estimateSnapshot = calculate(tariffs,selection,submission.source)
+      const currentVersion = estimateVersion(estimateSnapshot)
+      if (currentVersion!==version) return NextResponse.json({message:'Условия изменились. Проверьте обновлённый расчёт и подтвердите отправку.',snapshot:estimateSnapshot,version:currentVersion},{status:409})
+      submission.requestType='price'
+      submission.service=estimateSnapshot.lines.map(l=>l.title).join(', ').slice(0,160)
+    }
     let offerSnapshot: string | undefined
     if (offerId !== undefined) {
       const {docs}=await payload.find({collection:'funeral-offers',where:{id:{equals:offerId}},limit:1,overrideAccess:false,depth:0})
@@ -142,7 +163,7 @@ export async function POST(request: Request) {
         collection: 'leads',
         data: {
           ...submission,
-          offerSnapshot,
+          offerSnapshot, estimateSnapshot, estimateKey,
           telegramStatus: 'pending',
           emailStatus: 'pending',
           notificationStatus: 'pending',
@@ -160,7 +181,12 @@ export async function POST(request: Request) {
       (id) => console.error(`[Leads] Could not store notification results for lead ${id}.`),
     )
     return NextResponse.json({ success: true, id: lead.id }, { status: 201 })
-  } catch {
+  } catch (error) {
+    if (error instanceof EstimateError) return errorResponse(error.message,409)
+    if (estimateKey) {
+      const payload=await getPayload({config})
+      if ((await payload.count({collection:'leads',overrideAccess:true,where:{estimateKey:{equals:estimateKey}}})).totalDocs) return NextResponse.json({success:true})
+    }
     console.error('[Leads] Could not save a new lead.')
     return errorResponse('Не удалось сохранить заявку. Попробуйте отправить её ещё раз.', 500)
   }

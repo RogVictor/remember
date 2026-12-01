@@ -358,6 +358,20 @@ export interface SiteSeo {
                   iconType?: ('library' | 'image') | null;
                   icon?:
                     | (
+                        | 'ListChecks'
+                        | 'Calculator'
+                        | 'Download'
+                        | 'Users'
+                        | 'ClipboardList'
+                        | 'Flower'
+                        | 'ListPlus'
+                        | 'Info'
+                        | 'MessageSquare'
+                        | 'FileCheck'
+                        | 'HandHeart'
+                        | 'Headset'
+                        | 'Gem'
+                        | 'Layers'
                         | 'House'
                         | 'Hospital'
                         | 'Plane'
@@ -402,6 +416,20 @@ export interface SiteSeo {
                   description?: string | null;
                   icon?:
                     | (
+                        | 'ListChecks'
+                        | 'Calculator'
+                        | 'Download'
+                        | 'Users'
+                        | 'ClipboardList'
+                        | 'Flower'
+                        | 'ListPlus'
+                        | 'Info'
+                        | 'MessageSquare'
+                        | 'FileCheck'
+                        | 'HandHeart'
+                        | 'Headset'
+                        | 'Gem'
+                        | 'Layers'
                         | 'House'
                         | 'Hospital'
                         | 'Plane'
@@ -443,6 +471,20 @@ export interface SiteSeo {
                   description?: string | null;
                   icon?:
                     | (
+                        | 'ListChecks'
+                        | 'Calculator'
+                        | 'Download'
+                        | 'Users'
+                        | 'ClipboardList'
+                        | 'Flower'
+                        | 'ListPlus'
+                        | 'Info'
+                        | 'MessageSquare'
+                        | 'FileCheck'
+                        | 'HandHeart'
+                        | 'Headset'
+                        | 'Gem'
+                        | 'Layers'
                         | 'House'
                         | 'Hospital'
                         | 'Plane'
@@ -566,6 +608,20 @@ export interface SiteSeo {
                   title: string;
                   icon?:
                     | (
+                        | 'ListChecks'
+                        | 'Calculator'
+                        | 'Download'
+                        | 'Users'
+                        | 'ClipboardList'
+                        | 'Flower'
+                        | 'ListPlus'
+                        | 'Info'
+                        | 'MessageSquare'
+                        | 'FileCheck'
+                        | 'HandHeart'
+                        | 'Headset'
+                        | 'Gem'
+                        | 'Layers'
                         | 'House'
                         | 'Hospital'
                         | 'Plane'
@@ -638,6 +694,192 @@ export interface SiteSeo {
           }
       )[]
     | null;
+  pricesInitialized?: boolean | null;
+  priceSections?:
+    | {
+        kind:
+          | 'hero'
+          | 'benefits'
+          | 'formats'
+          | 'list'
+          | 'note'
+          | 'calculator'
+          | 'offers'
+          | 'factors'
+          | 'steps'
+          | 'support'
+          | 'documents'
+          | 'faq'
+          | 'contact';
+        visible?: boolean | null;
+        title: string;
+        subtitle?: string | null;
+        description?: string | null;
+        icon?:
+          | (
+              | 'ListChecks'
+              | 'Calculator'
+              | 'Download'
+              | 'Users'
+              | 'ClipboardList'
+              | 'Flower'
+              | 'ListPlus'
+              | 'Info'
+              | 'MessageSquare'
+              | 'FileCheck'
+              | 'HandHeart'
+              | 'Headset'
+              | 'Gem'
+              | 'Layers'
+              | 'House'
+              | 'Hospital'
+              | 'Plane'
+              | 'HeartHandshake'
+              | 'ReceiptText'
+              | 'Clock'
+              | 'ClipboardCheck'
+              | 'Wallet'
+              | 'MapPin'
+              | 'Flower2'
+              | 'Flame'
+              | 'FileText'
+              | 'Package'
+              | 'Truck'
+              | 'Church'
+              | 'Landmark'
+              | 'Utensils'
+            )
+          | null;
+        image?: (number | null) | Media;
+        alt?: string | null;
+        button?: string | null;
+        secondary?: string | null;
+        page?: (number | null) | Page;
+        route?: ('/products' | '/funeral' | '/services' | '/prices' | '/info') | null;
+        cards?:
+          | {
+              visible?: boolean | null;
+              title: string;
+              description?: string | null;
+              icon?:
+                | (
+                    | 'ListChecks'
+                    | 'Calculator'
+                    | 'Download'
+                    | 'Users'
+                    | 'ClipboardList'
+                    | 'Flower'
+                    | 'ListPlus'
+                    | 'Info'
+                    | 'MessageSquare'
+                    | 'FileCheck'
+                    | 'HandHeart'
+                    | 'Headset'
+                    | 'Gem'
+                    | 'Layers'
+                    | 'House'
+                    | 'Hospital'
+                    | 'Plane'
+                    | 'HeartHandshake'
+                    | 'ReceiptText'
+                    | 'Clock'
+                    | 'ClipboardCheck'
+                    | 'Wallet'
+                    | 'MapPin'
+                    | 'Flower2'
+                    | 'Flame'
+                    | 'FileText'
+                    | 'Package'
+                    | 'Truck'
+                    | 'Church'
+                    | 'Landmark'
+                    | 'Utensils'
+                  )
+                | null;
+              image?: (number | null) | Media;
+              alt?: string | null;
+              button?: string | null;
+              page?: (number | null) | Page;
+              route?: ('/products' | '/funeral' | '/services' | '/prices' | '/info') | null;
+              tariff?: (number | null) | PriceItem;
+              id?: string | null;
+            }[]
+          | null;
+        categories?:
+          | {
+              category: number | ServiceCategory;
+              icon?:
+                | (
+                    | 'ListChecks'
+                    | 'Calculator'
+                    | 'Download'
+                    | 'Users'
+                    | 'ClipboardList'
+                    | 'Flower'
+                    | 'ListPlus'
+                    | 'Info'
+                    | 'MessageSquare'
+                    | 'FileCheck'
+                    | 'HandHeart'
+                    | 'Headset'
+                    | 'Gem'
+                    | 'Layers'
+                    | 'House'
+                    | 'Hospital'
+                    | 'Plane'
+                    | 'HeartHandshake'
+                    | 'ReceiptText'
+                    | 'Clock'
+                    | 'ClipboardCheck'
+                    | 'Wallet'
+                    | 'MapPin'
+                    | 'Flower2'
+                    | 'Flame'
+                    | 'FileText'
+                    | 'Package'
+                    | 'Truck'
+                    | 'Church'
+                    | 'Landmark'
+                    | 'Utensils'
+                  )
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        offers?: (number | FuneralOffer)[] | null;
+        questions?: (number | Faq)[] | null;
+        id?: string | null;
+      }[]
+    | null;
+  servicePricing?: {
+    visible?: boolean | null;
+    title?: string | null;
+    description?: string | null;
+    showExact?: boolean | null;
+    showAdd?: boolean | null;
+    showList?: boolean | null;
+    exact?: string | null;
+    add?: string | null;
+    list?: string | null;
+  };
+  pricePdf?: {
+    enabled?: boolean | null;
+    hero?: boolean | null;
+    section?: boolean | null;
+    documents?:
+      | {
+          visible?: boolean | null;
+          primary?: boolean | null;
+          title: string;
+          description?: string | null;
+          button?: string | null;
+          date?: string | null;
+          source: 'auto' | 'upload';
+          file?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+  };
   route:
     | '/chto-delat-esli-umer-chelovek'
     | '/'
@@ -875,6 +1117,20 @@ export interface InfoArticle {
   category?: (number | null) | InfoCategory;
   icon?:
     | (
+        | 'ListChecks'
+        | 'Calculator'
+        | 'Download'
+        | 'Users'
+        | 'ClipboardList'
+        | 'Flower'
+        | 'ListPlus'
+        | 'Info'
+        | 'MessageSquare'
+        | 'FileCheck'
+        | 'HandHeart'
+        | 'Headset'
+        | 'Gem'
+        | 'Layers'
         | 'House'
         | 'Hospital'
         | 'Plane'
@@ -955,6 +1211,20 @@ export interface InfoCategory {
   description?: string | null;
   icon?:
     | (
+        | 'ListChecks'
+        | 'Calculator'
+        | 'Download'
+        | 'Users'
+        | 'ClipboardList'
+        | 'Flower'
+        | 'ListPlus'
+        | 'Info'
+        | 'MessageSquare'
+        | 'FileCheck'
+        | 'HandHeart'
+        | 'Headset'
+        | 'Gem'
+        | 'Layers'
         | 'House'
         | 'Hospital'
         | 'Plane'
@@ -995,26 +1265,31 @@ export interface PriceItem {
   linkSlug?: string | null;
   category?: string | null;
   description?: string | null;
+  /**
+   * Например: услуга, шт., км, час, чел., бригада или мероприятие.
+   */
   unit?: string | null;
-  priceType: 'fixed' | 'range' | 'on-request';
+  service?: (number | null) | Service;
+  priceType: 'fixed' | 'range' | 'on-request' | 'from' | 'request' | 'free' | 'included' | 'external';
   price?: number | null;
   priceMin?: number | null;
   priceMax?: number | null;
+  includedIn?: (number | null) | FuneralOffer;
+  terms?: string | null;
+  reviewedOn?: string | null;
+  approved?: boolean | null;
+  internalSource?: string | null;
+  internalNote?: string | null;
+  visible?: boolean | null;
+  showOnService?: boolean | null;
+  calculator?: boolean | null;
+  quantityLimit?: number | null;
+  standalone?: boolean | null;
+  incompatible?: (number | PriceItem)[] | null;
   sortOrder?: number | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "funeral-categories".
- */
-export interface FuneralCategory {
-  id: number;
-  title: string;
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1096,6 +1371,17 @@ export interface FuneralOffer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "funeral-categories".
+ */
+export interface FuneralCategory {
+  id: number;
+  title: string;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads".
  */
 export interface Lead {
@@ -1110,6 +1396,16 @@ export interface Lead {
   status: 'new' | 'in-progress' | 'completed' | 'cancelled';
   source?: string | null;
   offerSnapshot?: string | null;
+  estimateSnapshot?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  estimateKey?: string | null;
   notificationStatus?: ('pending' | 'sent' | 'partial' | 'failed') | null;
   telegramStatus?: ('pending' | 'sent' | 'failed') | null;
   emailStatus?: ('pending' | 'sent' | 'failed') | null;
@@ -1615,6 +1911,81 @@ export interface SiteSeoSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  pricesInitialized?: T;
+  priceSections?:
+    | T
+    | {
+        kind?: T;
+        visible?: T;
+        title?: T;
+        subtitle?: T;
+        description?: T;
+        icon?: T;
+        image?: T;
+        alt?: T;
+        button?: T;
+        secondary?: T;
+        page?: T;
+        route?: T;
+        cards?:
+          | T
+          | {
+              visible?: T;
+              title?: T;
+              description?: T;
+              icon?: T;
+              image?: T;
+              alt?: T;
+              button?: T;
+              page?: T;
+              route?: T;
+              tariff?: T;
+              id?: T;
+            };
+        categories?:
+          | T
+          | {
+              category?: T;
+              icon?: T;
+              id?: T;
+            };
+        offers?: T;
+        questions?: T;
+        id?: T;
+      };
+  servicePricing?:
+    | T
+    | {
+        visible?: T;
+        title?: T;
+        description?: T;
+        showExact?: T;
+        showAdd?: T;
+        showList?: T;
+        exact?: T;
+        add?: T;
+        list?: T;
+      };
+  pricePdf?:
+    | T
+    | {
+        enabled?: T;
+        hero?: T;
+        section?: T;
+        documents?:
+          | T
+          | {
+              visible?: T;
+              primary?: T;
+              title?: T;
+              description?: T;
+              button?: T;
+              date?: T;
+              source?: T;
+              file?: T;
+              id?: T;
+            };
+      };
   route?: T;
   home?:
     | T
@@ -1817,10 +2188,23 @@ export interface PriceItemsSelect<T extends boolean = true> {
   category?: T;
   description?: T;
   unit?: T;
+  service?: T;
   priceType?: T;
   price?: T;
   priceMin?: T;
   priceMax?: T;
+  includedIn?: T;
+  terms?: T;
+  reviewedOn?: T;
+  approved?: T;
+  internalSource?: T;
+  internalNote?: T;
+  visible?: T;
+  showOnService?: T;
+  calculator?: T;
+  quantityLimit?: T;
+  standalone?: T;
+  incompatible?: T;
   sortOrder?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1908,6 +2292,8 @@ export interface LeadsSelect<T extends boolean = true> {
   status?: T;
   source?: T;
   offerSnapshot?: T;
+  estimateSnapshot?: T;
+  estimateKey?: T;
   notificationStatus?: T;
   telegramStatus?: T;
   emailStatus?: T;

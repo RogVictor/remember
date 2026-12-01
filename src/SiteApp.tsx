@@ -32,7 +32,7 @@ export default async function SiteApp(props: ComponentProps<typeof App>) {
     : page === 'funeral' ? 'Service' : 'WebPage'
 
   return <>
-    {seo && path !== '/cms' && <JsonLd origin={seo.origin} path={path} title={staticHeading(path)}
+    {seo && path !== '/cms' && <JsonLd origin={seo.origin} path={path} title={props.cmsTitle || staticHeading(path)}
       description={resolveSeo(seo).description} company={company} type={type}
       services={page === 'services' ? catalog.groups.flatMap(group => group.services.map(({ id, title }) => ({
         title, path: catalog.serviceLinks.get(id),

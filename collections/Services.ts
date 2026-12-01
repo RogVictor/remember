@@ -59,7 +59,7 @@ export const Services: CollectionConfig = {
     { name: 'summary', type: 'textarea', label: 'Краткое описание' },
     { name: 'description', type: 'richText', label: 'Описание' },
     { name: 'image', type: 'upload', relationTo: 'media', label: 'Изображение' },
-    ...createPriceFields(),
+    { type:'collapsible',label:'Стоимость прежнего каталога',admin:{initCollapsed:true,description:'Актуальные цены услуг ведутся в разделе «Цены и расчёт стоимости».'},fields:createPriceFields() },
     { name: 'sortOrder', type: 'number', defaultValue: 0, label: 'Порядок отображения' },
   ] }, linkedSeoTab(true)] }],
 }
