@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { Agent } from 'undici'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import { calculate, formatTariff, estimateVersion } from '../src/prices/model.ts'
+import { calculate, conflictReason, formatTariff, estimateVersion } from '../src/prices/model.ts'
 import { sendTelegramLeadNotification } from '../src/lib/lead-notifications.ts'
 
 const row = {
@@ -50,13 +50,52 @@ test('совместимость, снятые тарифы, пределы ко
   for (const n of [0, -1, 1.1, '2', Infinity, 20001]) assert.throws(() => calculate([row], [choice(1, n)]))
   for (const selection of [[choice(99)], [], [choice(1), choice(1)]])
     assert.throws(() => calculate([row], selection))
-  for (const other of [
-    { ...row, id: 2, standalone: true },
-    { ...row, id: 2, incompatible: [1] },
-  ])
-    assert.throws(() => calculate([row, other], [choice(1), choice(2)]))
+  const other = { ...row, id: 2, title: 'Другой тариф', incompatible: [1] }
+  assert.throws(() => calculate([row, other], [choice(1), choice(2)]), /Перевозка.*Другой тариф/)
   assert.throws(() => calculate([{ ...row, calculator: false }], [choice(1)]))
   assert.equal(calculate([{ ...row, calculator: false }], [choice(1)], '/transport').min, 45)
+})
+test('группы блокируют только других участников и называют выбранную услугу', () => {
+  const members = [1, 2, 3, 4]
+  const items = members.map((id) => ({
+    ...row,
+    id,
+    title: 'Формат ' + id,
+    groups: [{ members, reason: 'Выберите один формат.' }],
+  }))
+  const additional = { ...row, id: 5, priceType: 'request' }
+  for (const selected of items) {
+    for (const candidate of items) {
+      if (candidate.id === selected.id) assert.equal(conflictReason(candidate, [selected]), '')
+      else {
+        assert.ok(conflictReason(candidate, [selected]).includes(selected.title))
+        assert.throws(
+          () => calculate(items, [choice(selected.id), choice(candidate.id)]),
+          /Выберите один формат/,
+        )
+      }
+      assert.equal(conflictReason(candidate, []), '')
+    }
+    assert.equal(calculate([...items, additional], [choice(selected.id), choice(5)]).lines.length, 2)
+  }
+})
+test('подтверждённый и неизвестный состав комплекса в обоих порядках выбора', () => {
+  const bundle = { ...row, id: 2, title: 'Комплекс', standalone: true, priceType: 'fixed', price: 500 }
+  for (const selection of [
+    [choice(1), choice(2)],
+    [choice(2), choice(1)],
+  ]) {
+    const unknown = calculate([row, bundle], selection)
+    assert.deepEqual([unknown.min, unknown.max], [null, null])
+    assert.ok(unknown.lines.every((line) => line.clarification))
+    const known = calculate([row, { ...bundle, includesTariffs: [1], compositionComplete: true }], selection)
+    assert.equal(known.total, '500 ₽')
+    assert.equal(known.lines.find((line) => line.id === 1).subtotal, 'Входит в выбранный комплекс')
+    assert.equal(calculate([row, { ...bundle, compositionComplete: true }], selection).min, 545)
+  }
+  const onRequest = { ...bundle, includesTariffs: [1], priceType: 'request' }
+  assert.equal(calculate([row, onRequest], [choice(1), choice(2)]).total, 'По запросу')
+  assert.equal(calculate([row, onRequest], [choice(1, 10), choice(2)]).min, null)
 })
 test('короткий и длинный расчёт доставляются через имитацию существующего Telegram API', async (t) => {
   Object.assign(process.env, {

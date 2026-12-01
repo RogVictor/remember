@@ -6,6 +6,7 @@ import path from 'node:path'
 import { sql } from '@payloadcms/db-postgres'
 import { getPayload } from 'payload'
 import { migrations } from '../migrations/index.ts'
+import { correctCompatibility } from '../scripts/prices/compatibility.mjs'
 import { seedPrices } from '../scripts/prices/seed.mjs'
 
 test('миграция с прежним прайсом, атомарное наполнение и сохранение редакторских данных', async (t) => {
@@ -72,6 +73,34 @@ test('миграция с прежним прайсом, атомарное на
   assert.equal((await p.count({ collection: 'price-items' })).totalDocs, 1)
   const results = await Promise.all([seedPrices(p, true), seedPrices(p, true)])
   assert.deepEqual(results.map((r) => r.status).sort(), ['already-initialized', 'applied'])
+  assert.equal(await correctCompatibility(p), 'applied')
+  const settings = (
+    await p.find({ collection: 'site-seo', where: { route: { equals: '/prices' } }, depth: 0 })
+  ).docs[0]
+  const groups = settings.compatibilityGroups
+  assert.deepEqual(
+    groups.map((group) => group.members.length),
+    [4, 2],
+  )
+  assert.deepEqual(
+    (await p.findByID({ collection: 'site-seo', id: settings.id, draft: true, depth: 0 }))
+      .compatibilityGroups,
+    groups,
+  )
+  await p.update({
+    collection: 'site-seo',
+    id: settings.id,
+    data: {
+      compatibilityGroups: groups.map((group) => ({ ...group, active: false })),
+      _status: 'published',
+    },
+  })
+  assert.equal(await correctCompatibility(p), 'already-applied')
+  assert.ok(
+    (await p.findByID({ collection: 'site-seo', id: settings.id, depth: 0 })).compatibilityGroups.every(
+      (group) => !group.active,
+    ),
+  )
   const legacy = (
     await p.find({ collection: 'price-items', where: { title: { equals: 'Кремация' } }, depth: 0 })
   ).docs[0]

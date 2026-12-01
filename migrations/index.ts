@@ -12,6 +12,7 @@ import * as migration_20261126_221152_about_page from './20261126_221152_about_p
 import * as migration_20261130_093740_info_hub from './20261130_093740_info_hub';
 import * as migration_20261130_204628_prices from './20261130_204628_prices';
 import * as migration_20261130_205512_estimate_key from './20261130_205512_estimate_key';
+import * as migration_20261201_093956_compatibility from './20261201_093956_compatibility';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261130_205512_estimate_key.up,
     down: migration_20261130_205512_estimate_key.down,
-    name: '20261130_205512_estimate_key'
+    name: '20261130_205512_estimate_key',
+  },
+  {
+    up: migration_20261201_093956_compatibility.up,
+    down: migration_20261201_093956_compatibility.down,
+    name: '20261201_093956_compatibility'
   },
 ];

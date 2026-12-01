@@ -9,7 +9,7 @@ import type { SiteSeo, PriceItem } from '../../payload-types'
 export type PriceSection = NonNullable<SiteSeo['priceSections']>[number]
 export const getTariffs = cache(async (): Promise<Tariff[]> => {
   const payload = await getPayload({ config })
-  const [{ docs }, catalog] = await Promise.all([
+  const [{ docs }, catalog, settings] = await Promise.all([
     payload.find({
       collection: 'price-items',
       overrideAccess: false,
@@ -20,7 +20,14 @@ export const getTariffs = cache(async (): Promise<Tariff[]> => {
       where: { service: { exists: true } },
     }),
     getServiceCatalog(),
+    getStaticSeo('/prices'),
   ])
+  const groups = (settings?.compatibilityGroups || [])
+    .filter((group) => group.active && group.rule === 'exclusive')
+    .map((group) => ({
+      members: (group.members || []).map((m) => Number(relationshipID(m))),
+      reason: group.reason,
+    }))
   const rows = docs as PriceItem[]
   const includedIds = rows
     .filter((r) => r.priceType === 'included')
@@ -68,6 +75,9 @@ export const getTariffs = cache(async (): Promise<Tariff[]> => {
         showOnService: row.showOnService !== false,
         quantityLimit: row.quantityLimit || 1,
         standalone: !!row.standalone,
+        groups: groups.filter((group) => group.members.includes(row.id)),
+        includesTariffs: (row.includesTariffs || []).map((m) => Number(relationshipID(m))),
+        compositionComplete: !!row.compositionComplete,
         incompatible: (row.incompatible || []).map((r) => Number(relationshipID(r))),
       },
     ]

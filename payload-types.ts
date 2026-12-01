@@ -695,6 +695,17 @@ export interface SiteSeo {
       )[]
     | null;
   pricesInitialized?: boolean | null;
+  compatibilityGroups?:
+    | {
+        title: string;
+        note?: string | null;
+        rule: 'exclusive';
+        active?: boolean | null;
+        members: (number | PriceItem)[];
+        reason: string;
+        id?: string | null;
+      }[]
+    | null;
   priceSections?:
     | {
         kind:
@@ -756,6 +767,9 @@ export interface SiteSeo {
         secondary?: string | null;
         page?: (number | null) | Page;
         route?: ('/products' | '/funeral' | '/services' | '/prices' | '/info') | null;
+        /**
+         * В прайс-листе можно отдельно выбрать опубликованные обобщённые позиции прежнего прайса.
+         */
         cards?:
           | {
               visible?: boolean | null;
@@ -1285,6 +1299,8 @@ export interface PriceItem {
   calculator?: boolean | null;
   quantityLimit?: number | null;
   standalone?: boolean | null;
+  includesTariffs?: (number | PriceItem)[] | null;
+  compositionComplete?: boolean | null;
   incompatible?: (number | PriceItem)[] | null;
   sortOrder?: number | null;
   updatedAt: string;
@@ -1912,6 +1928,17 @@ export interface SiteSeoSelect<T extends boolean = true> {
             };
       };
   pricesInitialized?: T;
+  compatibilityGroups?:
+    | T
+    | {
+        title?: T;
+        note?: T;
+        rule?: T;
+        active?: T;
+        members?: T;
+        reason?: T;
+        id?: T;
+      };
   priceSections?:
     | T
     | {
@@ -2204,6 +2231,8 @@ export interface PriceItemsSelect<T extends boolean = true> {
   calculator?: T;
   quantityLimit?: T;
   standalone?: T;
+  includesTariffs?: T;
+  compositionComplete?: T;
   incompatible?: T;
   sortOrder?: T;
   updatedAt?: T;

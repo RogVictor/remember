@@ -1,3 +1,4 @@
+import { correctCompatibility, initialBundles } from './compatibility.mjs'
 import assert from 'node:assert/strict'
 import { readFile, access } from 'node:fs/promises'
 import path from 'node:path'
@@ -181,7 +182,7 @@ export async function seedPrices(payload, apply = false) {
           showOnService: true,
           calculator: true,
           quantityLimit: row.unit === 'км' ? 20000 : row.unit === 'чел.' ? 1000 : 1,
-          standalone: ['Организация похорон', 'Религиозные похороны'].includes(category.title),
+          standalone: initialBundles.has(slug),
           sortOrder: (i + 1) * 10,
           reviewedOn: '2026-11-30T00:00:00.000Z',
           internalSource: 'Первоначальная сетка владельца · docs/prices/MARKET-RESEARCH.md',
@@ -240,6 +241,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const payload = await getPayload({ config })
   try {
     console.log(JSON.stringify(await seedPrices(payload, values.apply), null, 2))
+    if (values.apply) console.log('Правила совместимости:', await correctCompatibility(payload))
   } catch (error) {
     console.error(error.message, error.data?.errors)
     process.exitCode = 1

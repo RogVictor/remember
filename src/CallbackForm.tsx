@@ -11,6 +11,7 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
   const key = useRef('')
   const busy = useRef(false)
   const [revision, setRevision] = useState<{version:string; snapshot:Estimate} | null>(null)
+  const [refreshRequired, setRefreshRequired] = useState(false)
   const [sent, setSent] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -34,7 +35,8 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
       })
       if (estimate && response.status===409) {
         const data = await response.json()
-        if (data.snapshot) setRevision(data)
+        setRevision(data.snapshot ? data : null)
+        setRefreshRequired(!data.snapshot)
         setError(data.message)
         return
       }
@@ -70,10 +72,11 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
     <input type="hidden" name="requestType" value={offer || estimate?'price':'callback'}/>
     <input type="hidden" name="source" value={source}/>
     <label className="consent"><input type="checkbox" name="personalDataConsent" value="true" required/> <span>Согласен на обработку персональных данных в соответствии с <Link href="/legal">политикой конфиденциальности</Link></span></label>
-    <button className="btn" type="submit" disabled={submitting || sent}>
+    <button className="btn" type="submit" disabled={submitting || sent || refreshRequired}>
       {submitting ? 'Отправка…' : sent ? 'Заявка отправлена' : revision ? 'Подтвердить обновлённый расчёт' : offer || estimate ? 'Получить расчёт' : 'Заказать звонок'}
     </button>
     {sent && <p className="success" role="status">Спасибо! Заявка сохранена, специалист свяжется с вами.</p>}
     {error && <p className="error" role="alert">{error}</p>}
+    {refreshRequired && <button type="button" onClick={() => window.location.reload()}>Обновить услуги и проверить выбор</button>}
   </form>
 }

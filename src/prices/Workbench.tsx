@@ -1,10 +1,12 @@
 'use client'
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Icon } from '../about/Icon'
 import { CallbackButton } from '../about/CallbackButton'
 import { normalizeSearch } from '../info/search'
 import {
   calculate,
+  conflictReason,
+  type Estimate,
   estimateText,
   estimateVersion,
   formatTariff,
@@ -13,7 +15,18 @@ import {
   type Selection,
 } from './model'
 
-type Cart = { items: Tariff[]; selection: Selection[]; change: (next: Selection[]) => void; message: string }
+type Cart = {
+  items: Tariff[]
+  selection: Selection[]
+  change: (next: Selection[]) => void
+  reason: (item: Tariff) => string
+  estimate: Estimate | null
+  message: string
+}
+const storageKey = 'ritualgroup24.prices.selection.v1'
+const subscribeHydration = () => () => {}
+const clientSnapshot = () => true
+const serverSnapshot = () => false
 const Context = createContext<Cart | null>(null)
 export function PriceSelection({
   items,
@@ -24,20 +37,78 @@ export function PriceSelection({
   initial?: number
   children: React.ReactNode
 }) {
-  const [selection, set] = useState<Selection[]>(() =>
-    items.some((i) => i.calculator && i.id === initial) ? [{ id: initial!, quantity: 1 }] : [],
-  )
-  const [message, setMessage] = useState('')
+  const hydrated = useSyncExternalStore(subscribeHydration, clientSnapshot, serverSnapshot)
+  const [edited, set] = useState<Selection[] | null>(null)
+  const [notice, setMessage] = useState<string | null>(null)
+  const restored = useMemo(() => {
+    if (!hydrated) return { saved: [], message: '' }
+    let saved: Selection[] = []
+    let message = ''
+    try {
+      const value: unknown = JSON.parse(sessionStorage.getItem(storageKey) || '[]')
+      if (
+        Array.isArray(value) &&
+        value.length <= 100 &&
+        value.every((row) => Number.isSafeInteger(row?.id) && Number.isSafeInteger(row.quantity)) &&
+        new Set(value.map((row) => row.id)).size === value.length
+      )
+        saved = value
+      else message = 'Не удалось прочитать сохранённый расчёт. Проверьте выбор услуг.'
+    } catch {
+      message = 'Сохранённый расчёт недоступен в этой вкладке.'
+    }
+    const url = new URL(window.location.href)
+    if (initial && Number(url.searchParams.get('item')) === initial) {
+      if (!saved.some((row) => row.id === initial)) {
+        const next = [...saved, { id: initial, quantity: 1 }]
+        try {
+          calculate(items, next)
+          saved = next
+        } catch (error) {
+          message = (error as Error).message
+        }
+      }
+    }
+    return { saved, message }
+  }, [hydrated, initial, items])
+  const selection = edited ?? restored.saved
+  useEffect(() => {
+    if (hydrated) {
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify(selection))
+      } catch {
+        /* Storage is optional. */
+      }
+    }
+  }, [hydrated, selection])
+  let estimate: Estimate | null = null
+  let message = notice ?? restored.message
+  try {
+    if (selection.length) estimate = calculate(items, selection)
+  } catch (error) {
+    message = (error as Error).message
+  }
+  const selected = items.filter((item) => selection.some((row) => row.id === item.id))
+  const reason = (item: Tariff) => (selected.includes(item) ? '' : conflictReason(item, selected))
   function change(next: Selection[]) {
     try {
-      if (next.length) calculate(items, next)
+      if (next.length >= selection.length && next.length) calculate(items, next)
+      const url = new URL(window.location.href)
+      if (url.searchParams.has('item')) {
+        url.searchParams.delete('item')
+        window.history.replaceState(window.history.state, '', url)
+      }
       set(next)
       setMessage('')
     } catch (error) {
       setMessage((error as Error).message)
     }
   }
-  return <Context.Provider value={{ items, selection, change, message }}>{children}</Context.Provider>
+  return (
+    <Context.Provider value={{ items, selection, change, reason, estimate, message }}>
+      {children}
+    </Context.Provider>
+  )
 }
 export function TariffAmount({ item }: { item: Tariff }) {
   return (
@@ -63,7 +134,7 @@ export function TariffList({
   allowAdd: boolean
   button: string
 }) {
-  const { items, selection, change, message } = useContext(Context)!
+  const { items, selection, change, message, reason } = useContext(Context)!
   const [query, setQuery] = useState(''),
     [category, setCategory] = useState('')
   const groups = Array.from(new Set(items.map((i) => i.category)))
@@ -114,24 +185,39 @@ export function TariffList({
                 {g}
                 <small>{rows.length}</small>
               </summary>
-              {rows.map((i) => (
-                <article key={i.id} className="tariff-row">
-                  <div>
-                    <a href={i.href}>{i.title}</a>
-                    <p>{i.terms}</p>
-                  </div>
-                  <TariffAmount item={i} />
-                  {allowAdd &&
-                    i.calculator &&
-                    (selection.some((s) => s.id === i.id) ? (
-                      <a href="#calculator">В расчёте ↓</a>
-                    ) : (
-                      <button type="button" onClick={() => change([...selection, { id: i.id, quantity: 1 }])}>
-                        {button}
-                      </button>
-                    ))}
-                </article>
-              ))}
+              {rows.map((i) => {
+                const restriction = reason(i)
+                return (
+                  <article key={i.id} className="tariff-row">
+                    <div>
+                      <a href={i.href}>{i.title}</a>
+                      <p>{i.terms}</p>
+                    </div>
+                    <TariffAmount item={i} />
+                    {allowAdd &&
+                      i.calculator &&
+                      (selection.some((s) => s.id === i.id) ? (
+                        <a href="#calculator">В расчёте ↓</a>
+                      ) : (
+                        <div>
+                          <button
+                            type="button"
+                            disabled={!!restriction}
+                            aria-describedby={restriction ? 'list-rule-' + i.id : undefined}
+                            onClick={() => change([...selection, { id: i.id, quantity: 1 }])}
+                          >
+                            {button}
+                          </button>
+                          {restriction && (
+                            <small className="price-rule" id={'list-rule-' + i.id}>
+                              {restriction}
+                            </small>
+                          )}
+                        </div>
+                      ))}
+                  </article>
+                )
+              })}
             </details>
           )
         )
@@ -142,11 +228,10 @@ export function TariffList({
   )
 }
 export function Calculator({ exact, copy }: { exact: string; copy: string }) {
-  const { items, selection, change, message } = useContext(Context)!
+  const { items, selection, change, message, reason, estimate } = useContext(Context)!
   const [query, setQuery] = useState(''),
     [feedback, setFeedback] = useState('')
   const candidates = items.filter((i) => i.calculator && matches(i, query))
-  const estimate = selection.length ? calculate(items, selection) : null
   async function copyEstimate() {
     if (!estimate) return
     try {
@@ -176,11 +261,14 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
                 .filter((i) => i.category === g)
                 .map((i) => {
                   const checked = selection.some((s) => s.id === i.id)
+                  const restriction = reason(i)
                   return (
-                    <label key={i.id}>
+                    <label key={i.id} className={restriction ? 'price-unavailable' : undefined}>
                       <input
                         type="checkbox"
                         checked={checked}
+                        disabled={!!restriction}
+                        aria-describedby={restriction ? 'calc-rule-' + i.id : undefined}
                         onChange={() =>
                           change(
                             checked
@@ -195,6 +283,7 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
                           {formatTariff(i)} / {i.unit}
                           {isMarket(i) && ' · рыночный ориентир'}
                         </small>
+                        {restriction && <small id={'calc-rule-' + i.id}>{restriction}</small>}
                       </span>
                     </label>
                   )
@@ -230,7 +319,12 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
                     }
                   />
                 </label>
-                <span>{l.subtotal}</span>
+                <span>
+                  {l.subtotal}
+                  {l.clarification && (
+                    <small className="price-rule">Возможно пересечение состава. Требуется уточнение.</small>
+                  )}
+                </span>
                 <button
                   type="button"
                   onClick={() => change(selection.filter((s) => s.id !== l.id))}
@@ -277,6 +371,24 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
             </div>
             <span role="status">{feedback}</span>
           </>
+        ) : selection.length ? (
+          <div>
+            {selection.map((row) => {
+              const title = items.find((i) => i.id === row.id)?.title || 'Тариф №' + row.id
+              return (
+                <p key={row.id}>
+                  {title}{' '}
+                  <button
+                    type="button"
+                    aria-label={'Удалить ' + title}
+                    onClick={() => change(selection.filter((s) => s.id !== row.id))}
+                  >
+                    Удалить
+                  </button>
+                </p>
+              )
+            })}
+          </div>
         ) : (
           <p>Выберите услуги. Здесь появятся количество и предварительная сумма.</p>
         )}

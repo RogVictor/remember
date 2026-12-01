@@ -112,7 +112,22 @@ export const PriceItems: CollectionConfig = {
         (Number.isInteger(value) && Number(value) >= 1 && Number(value) <= 100000) ||
         'Введите целое число от 1 до 100000.',
     },
-    { name: 'standalone', label: 'Индивидуальный комплексный расчёт (выбирать отдельно)', type: 'checkbox' },
+    { name: 'standalone', label: 'Комплексная услуга', type: 'checkbox' },
+    {
+      name: 'includesTariffs',
+      label: 'Подтверждённые позиции в составе комплекса',
+      type: 'relationship',
+      relationTo: 'price-items',
+      hasMany: true,
+      maxDepth: 0,
+      admin: { condition: (data) => Boolean(data.standalone) },
+    },
+    {
+      name: 'compositionComplete',
+      label: 'Полный состав комплекса подтверждён',
+      type: 'checkbox',
+      admin: { condition: (data) => Boolean(data.standalone) },
+    },
     {
       name: 'incompatible',
       label: 'Несовместимые позиции',
