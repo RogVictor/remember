@@ -24,6 +24,7 @@ import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f
 import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { SeoPreview as SeoPreview_eb490e1e244f90749abf42e67d39acbf } from '../../../app/(payload)/admin/components/Seo'
 import { SeoAnalyzer as SeoAnalyzer_eb490e1e244f90749abf42e67d39acbf } from '../../../app/(payload)/admin/components/Seo'
+import { default as default_d13aa445167494516d88d57b7779b525 } from '../../../app/(payload)/admin/components/HomeSectionLabel'
 import { default as default_3fcef134e1d6b8d0503d5fa68e78969c } from '../../../app/(payload)/admin/components/AboutIconPicker'
 import { default as default_0fd2c11c11ad71afda461dd6e925c0b6 } from '../../../app/(payload)/admin/components/InfoLinkPreview'
 import { LinkedSeo as LinkedSeo_eb490e1e244f90749abf42e67d39acbf } from '../../../app/(payload)/admin/components/Seo'
@@ -66,6 +67,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/app/(payload)/admin/components/Seo#SeoPreview": SeoPreview_eb490e1e244f90749abf42e67d39acbf,
   "/app/(payload)/admin/components/Seo#SeoAnalyzer": SeoAnalyzer_eb490e1e244f90749abf42e67d39acbf,
+  "/app/(payload)/admin/components/HomeSectionLabel#default": default_d13aa445167494516d88d57b7779b525,
   "/app/(payload)/admin/components/AboutIconPicker#default": default_3fcef134e1d6b8d0503d5fa68e78969c,
   "/app/(payload)/admin/components/InfoLinkPreview#default": default_0fd2c11c11ad71afda461dd6e925c0b6,
   "/app/(payload)/admin/components/Seo#LinkedSeo": LinkedSeo_eb490e1e244f90749abf42e67d39acbf,

@@ -2,7 +2,7 @@ import 'server-only'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { unstable_noStore as noStore } from 'next/cache'
-import { getInactiveLandingIds, getProducts, getServiceCatalog, media } from '../lib/cms'
+import { getInactiveLandingIds, getServiceCatalog, media } from '../lib/cms'
 import { articleSections } from '../lib/article-sections'
 import { canonicalURL } from '../seo/model'
 import { siteOrigin } from '../seo/config'
@@ -23,7 +23,8 @@ export async function targetIndex(targets: Target[]): Promise<TargetIndex> {
       where: { ...published, id: { in: serviceIds } } }) : { docs: [] },
     categoryIds.length ? payload.find({ ...publicRead, collection: 'service-categories', select: { page: true },
       where: { active: { equals: true }, id: { in: categoryIds } } }) : { docs: [] },
-    ids('product').length ? getProducts() : { data: [] },
+    ids('product').length ? payload.find({ ...publicRead, collection: 'products', select: { id: true, available: true, isAvailable: true },
+      where: { ...published, id: { in: ids('product') } } }) : { docs: [] },
     payload.find({ ...publicRead, collection: 'site-seo', select: { route: true, canonicalOverride: true }, where: published }),
     getInactiveLandingIds(),
   ])
@@ -68,7 +69,7 @@ export async function targetIndex(targets: Target[]): Promise<TargetIndex> {
     for (const page of contents.docs as Pick<Page, 'slug' | 'content'>[]) headings.set('/' + page.slug, articleSections(page.content?.root.children ?? []).filter(s => s.id))
   }
   return { pages, reviewed, serviceLinks, categoryLinks, headings, canonicals, about: sections.docs.some(s => s.route === '/about'),
-    products: new Set(products.data.map(p => Number(p.id))) }
+    products: new Set(products.docs.filter(p => p.isAvailable ?? p.available !== false).map(p => Number(p.id))) }
 }
 
 function cardData(row: InfoArticle, href: string, reviewedOn?: string) {

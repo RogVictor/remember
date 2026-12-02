@@ -367,7 +367,7 @@ export default function App({
   children?: React.ReactNode
 }) {
   let content: React.ReactNode
-  if(page==='home') content=<Home guideData={guideData} company={company} services={services} priceItems={priceItems} faqs={faqs}/>
+  if(page==='home') content=children ?? <Home guideData={guideData} company={company} services={services} priceItems={priceItems} faqs={faqs}/>
   else if(page===guideSlug) content=<PageShell company={company} title={guideTitle} intro="Выберите обстоятельства, чтобы узнать, кому позвонить, где получить документы и что можно сделать позже." aside={false} variant="guide">{children}</PageShell>
   else if(page==='services') content=<CatalogPage company={company} type="services" services={services} products={products}>{children}</CatalogPage>
   else if(page==='products' && children) content=<main className="page container pc"><Breadcrumbs title={cmsTitle || 'Ритуальные товары'} parents={breadcrumbs}/>{children}</main>

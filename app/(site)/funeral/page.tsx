@@ -89,7 +89,7 @@ export default async function Page({
         </nav>
         <div className="funeral-grid">
           {pageSettings?.funeralPackages?.filter(card => card.visible !== false && card.format === format).map(card => (
-            <article className="funeral-package" key={card.id} data-recommended={card.recommended || undefined}>
+            <article id={card.id ? "package-"+card.id : undefined} style={{scrollMarginTop:170}} className="funeral-package" key={card.id} data-recommended={card.recommended || undefined}>
               <h3>{card.title}</h3>
               {card.recommended && <small>Рекомендуемый комплекс</small>}
               <p>{card.description}</p>

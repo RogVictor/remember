@@ -7,7 +7,7 @@ import type { Tariff } from './model'
 import type { SiteSeo, PriceItem } from '../../payload-types'
 
 export type PriceSection = NonNullable<SiteSeo['priceSections']>[number]
-export const getTariffs = cache(async (): Promise<Tariff[]> => {
+export const getTariffs = cache(async (serviceIds?: number[]): Promise<Tariff[]> => {
   const payload = await getPayload({ config })
   const [{ docs }, catalog, settings] = await Promise.all([
     payload.find({
@@ -17,7 +17,7 @@ export const getTariffs = cache(async (): Promise<Tariff[]> => {
       depth: 0,
       pagination: false,
       sort: ['sortOrder', 'id'],
-      where: { service: { exists: true } },
+      where: { service: serviceIds ? { in: serviceIds } : { exists: true } },
     }),
     getServiceCatalog(),
     getStaticSeo('/prices'),

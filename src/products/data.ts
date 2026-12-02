@@ -12,12 +12,16 @@ function photo(asset: Media | number | null | undefined) {
   return asset && typeof asset === 'object' && (!asset.mimeType || asset.mimeType.startsWith('image/')) ? media(asset) : null
 }
 
+export function categoryCover(row: Pick<ProductCategory, 'image' | 'seedKey' | 'title'>) {
+  return photo(row.image) ?? {url: row.seedKey ? '/products/' + encodeURIComponent(row.seedKey) + '.webp' : '/products/catalog.webp', alt: 'Обложка категории «' + row.title + '»'}
+}
+
 export const catalogCategories = cache(async () => {
   const payload = await getPayload({config})
   const result = await payload.find({collection: 'product-categories', overrideAccess: false, draft: false,
     pagination: false, depth: 1, sort: ['sortOrder', 'id'], populate: { 'product-categories': { slug: true } }})
   return (result.docs as ProductCategory[]).map(row => ({
-    ...row, image: photo(row.image) ?? {url: row.seedKey ? '/products/' + encodeURIComponent(row.seedKey) + '.webp' : '/products/catalog.webp', alt: 'Обложка категории «' + row.title + '»'},
+    ...row, image: categoryCover(row),
     ogImage: photo(row.ogImage), related: (row.related ?? []).map(relationshipID),
   }))
 })

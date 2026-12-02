@@ -285,6 +285,96 @@ export interface Media {
  */
 export interface SiteSeo {
   id: number;
+  homeTitle?: string | null;
+  homeIntro?: string | null;
+  /**
+   * По умолчанию используется изображение из настроек компании.
+   */
+  homeImage?: (number | null) | Media;
+  homeHelp?: string | null;
+  homeCalculate?: string | null;
+  /**
+   * Первый экран и памятка закреплены. Остальные секции можно перемещать или скрывать.
+   */
+  homeSections?:
+    | {
+        kind:
+          'services' | 'packages' | 'products' | 'calculator' | 'benefits' | 'steps' | 'materials' | 'faq' | 'contact';
+        heading?: string | null;
+        visible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Выберите записи в порядке показа. Пустой список использует автоматическую подборку.
+   */
+  homeServices?: (number | Service)[] | null;
+  /**
+   * Выберите записи в порядке показа. Пустой список использует автоматическую подборку.
+   */
+  homeCategories?: (number | ProductCategory)[] | null;
+  /**
+   * Выберите записи в порядке показа. Пустой список использует автоматическую подборку.
+   */
+  homeMaterials?: (number | InfoArticle)[] | null;
+  /**
+   * Выберите записи в порядке показа. Пустой список использует автоматическую подборку.
+   */
+  homeQuestions?: (number | Faq)[] | null;
+  homePackageIntro?: string | null;
+  homeCalculatorIntro?: string | null;
+  homeCalculatorButton?: string | null;
+  homeContactIntro?: string | null;
+  homeContactButton?: string | null;
+  homeBenefits?:
+    | {
+        icon?:
+          | (
+              | 'ListChecks'
+              | 'Calculator'
+              | 'Download'
+              | 'Users'
+              | 'ClipboardList'
+              | 'Flower'
+              | 'ListPlus'
+              | 'Info'
+              | 'MessageSquare'
+              | 'FileCheck'
+              | 'HandHeart'
+              | 'Headset'
+              | 'Gem'
+              | 'Layers'
+              | 'House'
+              | 'Hospital'
+              | 'Plane'
+              | 'HeartHandshake'
+              | 'ReceiptText'
+              | 'Clock'
+              | 'ClipboardCheck'
+              | 'Wallet'
+              | 'MapPin'
+              | 'Flower2'
+              | 'Flame'
+              | 'FileText'
+              | 'Package'
+              | 'Truck'
+              | 'Church'
+              | 'Landmark'
+              | 'Utensils'
+            )
+          | null;
+        title?: string | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  homeSteps?:
+    | {
+        title?: string | null;
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   aboutInitialized?: boolean | null;
   /**
    * Меняйте порядок перетаскиванием. У каждой секции есть флажок видимости.
@@ -1077,38 +1167,30 @@ export interface ServiceCategory {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "public-documents".
+ * via the `definition` "product-categories".
  */
-export interface PublicDocument {
+export interface ProductCategory {
   id: number;
   title: string;
-  description?: string | null;
-  date?: string | null;
-  /**
-   * Перед публикацией проверьте документ и удалите лишние персональные данные.
-   */
-  approved?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "faqs".
- */
-export interface Faq {
-  id: number;
-  question: string;
-  answer: string;
+  slug: string;
+  seedKey?: string | null;
+  summary?: string | null;
+  intro?: string | null;
+  image?: (number | null) | Media;
   sortOrder?: number | null;
+  visible?: boolean | null;
+  related?: (number | ProductCategory)[] | null;
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  seoText?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  ogImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1266,36 +1348,6 @@ export interface Product {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-categories".
- */
-export interface ProductCategory {
-  id: number;
-  title: string;
-  slug: string;
-  seedKey?: string | null;
-  summary?: string | null;
-  intro?: string | null;
-  image?: (number | null) | Media;
-  sortOrder?: number | null;
-  visible?: boolean | null;
-  related?: (number | ProductCategory)[] | null;
-  faq?:
-    | {
-        question: string;
-        answer: string;
-        id?: string | null;
-      }[]
-    | null;
-  seoText?: string | null;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
-  ogImage?: (number | null) | Media;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "info-categories".
  */
 export interface InfoCategory {
@@ -1345,6 +1397,44 @@ export interface InfoCategory {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faqs".
+ */
+export interface Faq {
+  id: number;
+  question: string;
+  answer: string;
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "public-documents".
+ */
+export interface PublicDocument {
+  id: number;
+  title: string;
+  description?: string | null;
+  date?: string | null;
+  /**
+   * Перед публикацией проверьте документ и удалите лишние персональные данные.
+   */
+  approved?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1780,6 +1870,43 @@ export interface PagesSelect<T extends boolean = true> {
  * via the `definition` "site-seo_select".
  */
 export interface SiteSeoSelect<T extends boolean = true> {
+  homeTitle?: T;
+  homeIntro?: T;
+  homeImage?: T;
+  homeHelp?: T;
+  homeCalculate?: T;
+  homeSections?:
+    | T
+    | {
+        kind?: T;
+        heading?: T;
+        visible?: T;
+        id?: T;
+      };
+  homeServices?: T;
+  homeCategories?: T;
+  homeMaterials?: T;
+  homeQuestions?: T;
+  homePackageIntro?: T;
+  homeCalculatorIntro?: T;
+  homeCalculatorButton?: T;
+  homeContactIntro?: T;
+  homeContactButton?: T;
+  homeBenefits?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        description?: T;
+        id?: T;
+      };
+  homeSteps?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        id?: T;
+      };
   aboutInitialized?: T;
   sections?:
     | T
