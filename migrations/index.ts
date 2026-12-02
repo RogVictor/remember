@@ -15,6 +15,7 @@ import * as migration_20261130_205512_estimate_key from './20261130_205512_estim
 import * as migration_20261201_093956_compatibility from './20261201_093956_compatibility';
 import * as migration_20261201_162720_funeral_packages from './20261201_162720_funeral_packages';
 import * as migration_20261201_173644_product_catalog from './20261201_173644_product_catalog';
+import * as migration_20261202_110755_product_images from './20261202_110755_product_images';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261201_173644_product_catalog.up,
     down: migration_20261201_173644_product_catalog.down,
-    name: '20261201_173644_product_catalog'
+    name: '20261201_173644_product_catalog',
+  },
+  {
+    up: migration_20261202_110755_product_images.up,
+    down: migration_20261202_110755_product_images.down,
+    name: '20261202_110755_product_images'
   },
 ];

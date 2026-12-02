@@ -36,7 +36,7 @@
 .pc-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 .pc-card { display: flex; flex-direction: column; scroll-margin-top: 10rem; }
 .pc-photo { margin: 0; position: relative; background: #eeeae2; }
-.pc-photo img { display: block; width: 100%; aspect-ratio: 1.65; object-fit: cover; }
+.pc-photo img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; }
 .pc-photo figcaption { position: absolute; bottom: .5rem; left: .5rem; padding: .18rem .45rem; font-size: .7rem; color: #fff; background: #352e28df; border-radius: 3px; }
 .pc-card-body { display: flex; flex-direction: column; flex: 1; align-items: start; padding: 1.2rem; }
 .pc-card-body h3 { font-size: 1.38rem; }
@@ -51,7 +51,7 @@
 .pc-pages button { border: 1px solid var(--line); padding: .55rem .9rem; background: white; color: var(--wine-dark); }
 .pc-pages button:disabled { opacity: .45; }
 .pc-detail { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(1.25rem,4vw,3.5rem); align-items: start; }
-.pc-detail .pc-photo img { aspect-ratio: 4/3; object-fit: contain; }
+.pc-photo .pc-illustration { position: static; padding: .4rem .6rem; color: #514a43; background: transparent; }
 .pc-order { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
 .pc-order .pc-field:has(input[type=number]), .pc-line .pc-field:has(input[type=number]) { max-width: 8rem; }
 .pc-details-body dl > div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding: .45rem 0; }
@@ -76,6 +76,7 @@
 .pc-confirm { padding: 1rem; background: #e6ece2; }
 .pc-line { border: 1px solid var(--line); background: #fff; margin: .8rem 0; padding: .5rem 1rem; }
 .pc-line legend { font-weight: 700; }
+.pc-line .pc-photo { max-width: 14rem; }
 .pc-line p { margin: .25rem 0 .5rem; }
 .pc-line .pc-field { margin-bottom: .5rem; }
 .pc-dock { position: fixed; bottom: max(1rem,env(safe-area-inset-bottom)); left: max(1rem,calc((100vw - 1200px)/2)); z-index: 29; }

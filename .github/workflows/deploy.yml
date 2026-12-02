@@ -95,6 +95,10 @@ jobs:
           fi
 
           echo "New image ID: $EXPECTED_IMAGE_ID"
+          docker run --rm "remember-app:$NEW_TAG" npm run products:images:seed -- --validate
+          APP_IMAGE_TAG="$NEW_TAG" docker compose run --interactive=false --rm --no-deps app \
+            node --import=./scripts/payload-cli-loader.mjs --input-type=module \
+            -e "import {getPayload} from 'payload'; import config from './payload.config.ts'; await config"
 
                     echo "=== Creating database backup ==="
           mkdir -p backups
@@ -116,7 +120,7 @@ jobs:
 
           echo "Database backup verified: $BACKUP_FILE"
 
-          if ! docker exec "$CURRENT_CONTAINER" test -f /app/scripts/prices/seed.mjs; then
+          if ! docker exec "$CURRENT_CONTAINER" test -f /app/scripts/products/images/seed.mjs; then
             docker exec "$CURRENT_CONTAINER" tar -czf - -C /app/media . > "${BACKUP_FILE%.dump}-media.tar.gz"
             chmod 600 "${BACKUP_FILE%.dump}-media.tar.gz"
             tar -tzf "${BACKUP_FILE%.dump}-media.tar.gz" > /dev/null
@@ -127,6 +131,11 @@ jobs:
 
           APP_IMAGE_TAG="$NEW_TAG" docker compose run \
             --interactive=false --rm --no-deps app npm run products:seed -- --initial-only
+
+          APP_IMAGE_TAG="$NEW_TAG" docker compose run \
+            --interactive=false --rm --no-deps app npm run products:images:seed -- --dry-run
+          APP_IMAGE_TAG="$NEW_TAG" docker compose run \
+            --interactive=false --rm --no-deps app npm run products:images:seed -- --apply
 
           APP_IMAGE_TAG="$NEW_TAG" docker compose run \
             --interactive=false --rm --no-deps app npm run prices:seed -- --apply

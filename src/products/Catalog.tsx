@@ -4,12 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Options, Quantity, useCatalog } from './Selection'
 import { priceLabel, priceNotice, productPath, type CatalogItem, type Choices } from './model'
 
-function Photo({item, index = 0, priority = false}: {item: CatalogItem; index?: number; priority?: boolean}) {
-  const photo = item.images[index] ?? item.cover
-  return <figure className="pc-photo"><img src={photo.src ?? photo.url} srcSet={photo.srcSet}
-    sizes="(max-width:600px) 94vw, (max-width:1000px) 46vw, 32vw" loading={priority ? 'eager' : 'lazy'} alt={photo.alt || (item.images.length ? item.title : '')}/>
-    {!item.images.length && <figcaption>{item.categoryId ? 'Обложка категории' : 'Обложка каталога'}</figcaption>}</figure>
-}
+import { Photo } from './Photo'
+
 function Notice({item}: {item: CatalogItem}) {
   return <p className="pc-notice">{item.priceType === 'from' ? priceNotice : 'Наличие, комплектация и итоговая стоимость уточняются у специалиста.'}</p>
 }

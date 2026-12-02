@@ -1,6 +1,7 @@
 'use client'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
+import { Photo } from './Photo'
 import { usePathname } from 'next/navigation'
 import { CallbackForm, type ProductRequest } from '../CallbackForm'
 import { priceLabel, quantityLimit, validChoices, validLine, type Choices, type Group, type CatalogItem, type SelectionLine } from './model'
@@ -99,7 +100,7 @@ export function CatalogProvider({items, children}: {items: CatalogItem[]; childr
       update(lines => lines.map(l => l.lineId === line.lineId ? {...l, ...fields} : l))
     }
     return <fieldset key={line.lineId} className="pc-line" disabled={busy}><legend>{p?.title || line.title}</legend>
-      {p ? <><p>{priceLabel(p)} за единицу</p><Options groups={p.groups} options={choices} change={options => amend({options})}/>
+      {p ? <><Photo item={p}/><p>{priceLabel(p)} за единицу</p><Options groups={p.groups} options={choices} change={options => amend({options})}/>
         {stale && <button type="button" onClick={() => amend({options: choices})}>Сбросить устаревшие варианты</button>}
         <Quantity value={line.quantity} change={n => {if (Number.isInteger(n) && n >= 1 && n <= quantityLimit) amend({quantity: n})}}/></> :
         <p>Товар снят с публикации. Удалите его перед отправкой.</p>}

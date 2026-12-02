@@ -10,6 +10,7 @@ import SiteApp from '../SiteApp'
 import { catalogData, type Category } from './data'
 import { categoryPath, priceLabel, priceNotice, productPath, type CatalogItem } from './model'
 import { Catalog, ProductView } from './Catalog'
+import { Photo } from './Photo'
 import { guideTitle, guidePath } from '../guide/data'
 import { getMaterials } from '../info/data'
 
@@ -46,7 +47,7 @@ function CategoryLinks({categories, items, heading}: {categories: Category[]; it
 function ItemLinks({items, title}: {items: CatalogItem[]; title: string}) {
   if (!items.length) return null
   return <section className="pc-section"><h2>{title}</h2>{items.some(p => p.priceType === 'from') && <p className="pc-notice">{priceNotice}</p>}<div className="pc-related">{items.map(p =>
-    <Link prefetch={false} key={p.id} href={productPath(p.slug)}><span>{p.title}</span><small>{priceLabel(p)} →</small></Link>)}</div></section>
+    <Link prefetch={false} key={p.id} href={productPath(p.slug)}><Photo item={p}/><span>{p.title}</span><small>{priceLabel(p)} →</small></Link>)}</div></section>
 }
 
 async function MaterialLinks({category}: {category: Category}) {

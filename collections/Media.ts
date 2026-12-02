@@ -5,6 +5,12 @@ export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Файл', plural: 'Медиафайлы' },
   admin: { group: 'Система' },
+  hooks: {
+    beforeChange: [({ data, context }) => {
+      if (typeof context.catalogOriginalBytes === 'number') data.filesize = context.catalogOriginalBytes
+      return data
+    }],
+  },
   upload: {
     staticDir: process.env.PAYLOAD_MEDIA_DIR || 'media',
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'application/pdf'],
@@ -20,6 +26,8 @@ export const Media: CollectionConfig = {
     delete: ({ req }) => isAdminUser(req.user),
   },
   fields: [
+    { name: 'illustrative', type: 'checkbox', label: 'Сгенерированное иллюстративное изображение' },
+    { name: 'importSha256', type: 'text', unique: true, admin: { hidden: true } },
     { name: 'alt', type: 'text', label: 'Alt-текст', admin: { description: 'Опишите содержание изображения. Для декоративного изображения оставьте поле пустым и отметьте его ниже.' } },
     { name: 'decorative', type: 'checkbox', label: 'Декоративное изображение', defaultValue: false },
     { name: 'caption', type: 'text', label: 'Подпись' },

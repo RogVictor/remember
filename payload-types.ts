@@ -241,6 +241,8 @@ export interface Page {
  */
 export interface Media {
   id: number;
+  illustrative?: boolean | null;
+  importSha256?: string | null;
   /**
    * Опишите содержание изображения. Для декоративного изображения оставьте поле пустым и отметьте его ниже.
    */
@@ -2527,6 +2529,8 @@ export interface ChatMessagesSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  illustrative?: T;
+  importSha256?: T;
   alt?: T;
   decorative?: T;
   caption?: T;

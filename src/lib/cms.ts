@@ -97,7 +97,7 @@ export const media = (value: unknown): CMSMedia | null => {
     typeof value.width === 'number' && card.width < value.width
     ? `${mediaURL(card.url, value.updatedAt)} ${card.width}w, ${src} ${value.width}w`
     : undefined
-  return { url, src, srcSet, alt: value.decorative === true ? '' : text(value.alt) ?? '' }
+  return { url, src, srcSet, illustrative: value.illustrative === true, alt: value.decorative === true ? '' : text(value.alt) ?? '' }
 }
 
 const documents = async (collection: 'services' | 'products' | 'price-items' | 'faqs') => {

@@ -7,6 +7,7 @@ export type CMSPrice = {
 }
 
 export type CMSMedia = {
+  illustrative?: boolean
   src?: string
   srcSet?: string
   alt: string
