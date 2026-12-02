@@ -1,5 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { offerIndex, offerPath } from '../src/funeral/data'
+import { catalogData } from '../src/products/data'
+import { categoryPath, productPath } from '../src/products/model'
 import { getInactiveLandingIds, getPublicSeoEntries } from '../src/lib/cms'
 import { indexingEnabled, siteOrigin } from '../src/seo/config'
 import { canonicalURL } from '../src/seo/model'
@@ -10,9 +12,11 @@ export const dynamic = 'force-dynamic'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!indexingEnabled()) return []
   const origin = siteOrigin()
-  const [{ pages, sections }, inactive] = await Promise.all([getPublicSeoEntries(), getInactiveLandingIds()])
+  const [{ pages, sections }, inactive, catalog] = await Promise.all([getPublicSeoEntries(), getInactiveLandingIds(), catalogData()])
   const publishedSections = new Map(sections.map(section => [section.route, section]))
   const entries = [
+    ...catalog.categories.map(c => ({path: categoryPath(c.slug), fields: {updatedAt:c.updatedAt, robots:publishedSections.get('/products')?.robots, canonicalOverride:undefined}})),
+    ...catalog.items.map(p => ({path: productPath(p.slug), fields: {updatedAt:p.updatedAt, robots:publishedSections.get('/products')?.robots, canonicalOverride:undefined}})),
     ...(await offerIndex()).map(o=>({path:offerPath(o),fields:{updatedAt:o.updatedAt,robots:undefined,canonicalOverride:undefined}})),
     ...Object.keys(staticRoutes).filter(path => (path !== '/about' && path !== '/info') || publishedSections.has(path))
       .map(path => ({ path, fields: publishedSections.get(path as keyof typeof staticRoutes) })),

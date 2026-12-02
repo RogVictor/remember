@@ -126,6 +126,9 @@ jobs:
             --interactive=false --rm --no-deps app npm run payload:migrate
 
           APP_IMAGE_TAG="$NEW_TAG" docker compose run \
+            --interactive=false --rm --no-deps app npm run products:seed -- --initial-only
+
+          APP_IMAGE_TAG="$NEW_TAG" docker compose run \
             --interactive=false --rm --no-deps app npm run prices:seed -- --apply
 
           # Initialize on the upgrade from an image predating the About editor.

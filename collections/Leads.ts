@@ -78,6 +78,7 @@ export const Leads: CollectionConfig = {
     ] },
     { name: 'source', type: 'text', maxLength: 200, label: 'Источник' },
     { name: 'offerSnapshot', type: 'textarea', label: 'Комплекс на момент обращения', admin: { readOnly: true } },
+    { name: 'productSnapshot', type: 'json', label: 'Подборка товаров на момент обращения', admin: { readOnly: true }, access: { update: () => false } },
     { name: 'estimateSnapshot', type: 'json', label: 'Расчёт на момент обращения', admin: { readOnly: true }, access: { update: () => false } },
     { name: 'estimateKey', type: 'text', unique: true, admin: { hidden: true }, access: { read: () => false, update: () => false } },
     { name: 'notificationStatus', type: 'select', defaultValue: 'pending', label: 'Статус уведомлений', options: [

@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "products:seed": "node --import=./scripts/payload-cli-loader.mjs scripts/products/seed.mjs",
+    "test:products": "node --import=./scripts/payload-cli-loader.mjs --test --test-force-exit tests/products.test.mjs",
     "prices:seed": "node --import=./scripts/payload-cli-loader.mjs scripts/prices/seed.mjs",
     "test:prices": "node --import=./scripts/payload-cli-loader.mjs --test --test-force-exit tests/prices.test.mjs",
     "test:prices:seed": "node --import=./scripts/payload-cli-loader.mjs --test --test-force-exit tests/prices-seed.test.mjs",

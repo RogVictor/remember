@@ -2,9 +2,12 @@
 import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { estimateText, type Estimate, type Selection } from './prices/model'
+import type { SelectionLine, Price } from './products/model'
+export type ProductRequest = {key: string; items: (SelectionLine & Price & {title: string; slug: string})[]; onSent: () => void; onBusy: (busy: boolean) => void}
 export type EstimateRequest = {selection:Selection[];version:string;total:string}
 
-export function CallbackForm({ source = '/contacts#callback', id, feedback = false, offer, heading, estimate, description, packageMessage }: {
+export function CallbackForm({ source = '/contacts#callback', id, feedback = false, offer, heading, estimate, description, packageMessage, products }: {
+  products?: ProductRequest
   description?: string
   packageMessage?: string
   estimate?: EstimateRequest
@@ -24,17 +27,23 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
     busy.current = true
     const form = event.currentTarget
     setSubmitting(true)
+    products?.onBusy(true)
     setError('')
 
     try {
       if (estimate && !key.current) key.current = crypto.randomUUID()
       const response = await fetch('/api/leads', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({...Object.fromEntries(new FormData(form)), ...(estimate && {
+        headers: { 'content-type': 'application/json', ...(products && {'x-lead-form': 'products'}) },
+        body: JSON.stringify({...Object.fromEntries(new FormData(form)), ...(products && { productItems: products.items, productKey: products.key }), ...(estimate && {
           selection:estimate.selection, estimateVersion:revision?.version || estimate.version, estimateKey:key.current,
         })}),
       })
+      if (products && !response.ok) {
+        const result = await response.json().catch(() => ({}))
+        setError(result.message || 'Не удалось отправить подборку. Попробуйте ещё раз.')
+        return
+      }
       if (estimate && response.status===409) {
         const data = await response.json()
         setRevision(data.snapshot ? data : null)
@@ -49,11 +58,13 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
       if (!response.ok) throw new Error('Lead submission failed')
       setSent(true)
       form.reset()
+      products?.onSent()
     } catch {
       setError('Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.')
     } finally {
       busy.current = false
       setSubmitting(false)
+      products?.onBusy(false)
     }
   }
 
@@ -72,11 +83,12 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
       {revision && <p style={{whiteSpace:'pre-line'}}>{estimateText(revision.snapshot)}</p>}
       <label>Email (по желанию)<input name="email" type="email" maxLength={254}/></label>
       <label>Комментарий<textarea name="message" maxLength={2000}/></label></>}
-    <input type="hidden" name="requestType" value={offer || estimate || packageMessage?'price':'callback'}/>
+    {products && <label>Комментарий<textarea name="message" maxLength={2000}/></label>}
+    <input type="hidden" name="requestType" value={products ? 'product' : offer || estimate || packageMessage?'price':'callback'}/>
     <input type="hidden" name="source" value={source}/>
     <label className="consent"><input type="checkbox" name="personalDataConsent" value="true" required/> <span>Согласен на обработку персональных данных в соответствии с <Link href="/legal">политикой конфиденциальности</Link></span></label>
     <button className="btn" type="submit" disabled={submitting || sent || refreshRequired}>
-      {submitting ? 'Отправка…' : sent ? 'Заявка отправлена' : revision ? 'Подтвердить обновлённый расчёт' : offer || estimate || packageMessage !== undefined ? 'Получить расчёт' : 'Заказать звонок'}
+      {submitting ? 'Отправка…' : sent ? 'Заявка отправлена' : products ? 'Отправить заявку' : revision ? 'Подтвердить обновлённый расчёт' : offer || estimate || packageMessage !== undefined ? 'Получить расчёт' : 'Заказать звонок'}
     </button>
     {sent && <p className="success" role="status">Спасибо! Заявка сохранена, специалист свяжется с вами.</p>}
     {error && <p className="error" role="alert">{error}</p>}

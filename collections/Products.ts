@@ -8,7 +8,7 @@ export const Products: CollectionConfig = {
   admin: {
     group: 'Каталог',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'images', 'priceType', 'price', 'isAvailable', '_status'],
+    defaultColumns: ['title', 'productCategory', 'priceType', 'startingPrice', 'needsImage', '_status'],
   },
   access: {
     read: ({ req }) =>
@@ -21,7 +21,8 @@ export const Products: CollectionConfig = {
   fields: [
     { name: 'title', type: 'text', required: true, label: 'Название' },
     { name: 'slug', type: 'text', required: true, unique: true, index: true, label: 'URL (slug)' },
-    { name: 'category', type: 'text', label: 'Категория' },
+    { name: 'category', type: 'text', label: 'Категория (прежнее текстовое поле)' },
+    { name: 'productCategory', label: 'Категория каталога', type: 'relationship', relationTo: 'product-categories', index: true },
     { name: 'summary', type: 'textarea', label: 'Краткое описание' },
     { name: 'description', type: 'richText', label: 'Описание' },
     {
@@ -38,8 +39,27 @@ export const Products: CollectionConfig = {
       hasMany: true,
       label: 'Фотографии (ранее использовавшееся поле)',
     },
-    ...createPriceFields(),
-    { name: 'isAvailable', type: 'checkbox', defaultValue: true, label: 'Доступен' },
+    { name: 'mainImage', type: 'upload', relationTo: 'media', label: 'Основное изображение' },
+    { name: 'needsImage', type: 'checkbox', label: 'Требуется фотография изделия' },
+    { name: 'sku', type: 'text', label: 'Артикул' },
+    { name: 'recommended', type: 'checkbox', label: 'Рекомендуемый товар' },
+    { name: 'seedKey', type: 'text', unique: true, admin: { hidden: true } },
+    ...createPriceFields(false, true),
+    { name: 'startingPrice', type: 'number', min: 0, label: 'Ориентировочная цена от, ₽',
+      admin: { condition: (_, data) => data.priceType === 'from' } },
+    { name: 'specifications', type: 'array', label: 'Характеристики', fields: [
+      { name: 'label', type: 'text', required: true, label: 'Название' },
+      { name: 'value', type: 'text', required: true, label: 'Значение' },
+    ] },
+    { name: 'optionGroups', type: 'array', label: 'Группы вариантов', admin: { description: 'Перетаскивайте группы и значения, чтобы изменить порядок.' }, fields: [
+      { name: 'label', type: 'text', required: true, label: 'Название группы' },
+      { name: 'required', type: 'checkbox', label: 'Обязательный выбор' },
+      { name: 'visible', type: 'checkbox', defaultValue: true, label: 'Показывать' },
+      { name: 'choices', type: 'array', required: true, minRows: 1, label: 'Значения', fields: [
+        { name: 'label', type: 'text', required: true, label: 'Значение' },
+      ] },
+    ] },
+    { name: 'isAvailable', type: 'checkbox', defaultValue: true, label: 'Показывать в каталоге' },
     { name: 'available', type: 'checkbox', defaultValue: true, label: 'Доступен (ранее использовавшееся поле)' },
     { name: 'sortOrder', type: 'number', defaultValue: 0, label: 'Порядок отображения' },
     { name: 'seoTitle', type: 'text', label: 'SEO title' },

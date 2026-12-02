@@ -93,17 +93,18 @@ const createPriceFieldValidator = (
 ): ((value: unknown, options: { siblingData: unknown }) => true | string) =>
   (value, options) => validatePriceNumberField(field, value, options)
 
-export const createPriceFields = (tariff = false): Field[] => [
+export const createPriceFields = (tariff = false, product = false): Field[] => [
   {
     name: 'priceType',
     type: 'select',
     required: true,
-    defaultValue: 'on-request',
+    defaultValue: product ? 'on_request' : 'on-request',
     label: 'Тип цены',
     options: [
       { label: 'Фиксированная цена', value: 'fixed' },
       { label: 'Диапазон', value: 'range' },
-      { label: tariff ? 'По запросу (прежний формат)' : 'По запросу', value: 'on-request' },
+      { label: tariff || product ? 'По запросу (прежний формат)' : 'По запросу', value: 'on-request' },
+      ...(product ? [{ label: 'От', value: 'from' }, { label: 'По запросу', value: 'on_request' }] : []),
       ...(tariff ? [
         { label: 'От', value: 'from' }, { label: 'По запросу', value: 'request' },
         { label: 'Бесплатно', value: 'free' }, { label: 'Входит в комплекс', value: 'included' },
@@ -111,6 +112,11 @@ export const createPriceFields = (tariff = false): Field[] => [
       ] : []),
     ],
     validate: (value: unknown, options: {siblingData:unknown}) => {
+      if (product && value === 'on_request') return true
+      if (product && value === 'from') {
+        const amount = (options.siblingData as { startingPrice?: unknown }).startingPrice
+        return isNonnegativeNumber(amount) && amount > 0 || 'Укажите положительную начальную цену.'
+      }
       if (tariff) {
         const row = options.siblingData as PriceData & { includedIn?: unknown }
         const amounts = value === 'fixed' ? [row.price] : value === 'range' ? [row.priceMin,row.priceMax] : value === 'from' ? [row.priceMin] : []

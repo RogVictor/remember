@@ -5,6 +5,7 @@ import { FormData } from 'undici'
 import { estimateText, type Estimate } from '../prices/model'
 import type { LeadNotificationStatuses } from './lead-flow'
 import { requestTelegram } from './telegram-api.mjs'
+import { productPath, priceLabel, type ProductSnapshot } from '../products/model'
 
 export type LeadForNotification = {
   id: number | string
@@ -15,6 +16,7 @@ export type LeadForNotification = {
   message?: string | null
   source?: string | null
   offerSnapshot?: string | null
+  productSnapshot?: ProductSnapshot[] | null
   estimateSnapshot?: Estimate | null
   createdAt: string
   telegramStatus?: LeadNotificationStatuses['telegramStatus']
@@ -42,6 +44,7 @@ export const toLeadForNotification = (value: Record<string, unknown>): LeadForNo
     createdAt: value.createdAt,
     estimateSnapshot: value.estimateSnapshot && typeof value.estimateSnapshot==='object' && 'lines' in value.estimateSnapshot ? value.estimateSnapshot as Estimate : null,
     offerSnapshot: typeof value.offerSnapshot==='string' ? value.offerSnapshot : null,
+    productSnapshot: Array.isArray(value.productSnapshot) ? value.productSnapshot : null,
     telegramStatus: value.telegramStatus === 'sent' || value.telegramStatus === 'failed'
       ? value.telegramStatus
       : 'pending',
@@ -68,6 +71,11 @@ const leadDetails = (lead: LeadForNotification): string => lead.estimateSnapshot
 ].filter(Boolean).join('\n') : [
   `${lead.offerSnapshot ? "Новая заявка на организацию похорон" : "Заявка"} №${lead.id}`,
   ...(lead.offerSnapshot ? [lead.offerSnapshot] : []),
+  ...(lead.productSnapshot ? ['Подборка ритуальных товаров', ...lead.productSnapshot.map(p => [
+    p.title + ' · ' + p.quantity + ' шт. · ' + priceLabel(p) + ' за единицу',
+    ...p.options.map(o => o.group + ' — ' + o.value),
+    new URL(productPath(p.slug), process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://ritualgroup24.ru').href,
+  ].join('\n'))] : []),
   `Имя: ${lead.name}`,
   `Телефон: ${lead.phone}`,
   `Услуга: ${lead.service || 'Не указана'}`,
@@ -106,22 +114,22 @@ const feedbackDetails = (lead: LeadForNotification): string => {
 }
 
 export const sendTelegramLeadNotification = async (lead: LeadForNotification): Promise<void> => {
-  const feedback = !lead.estimateSnapshot && !lead.offerSnapshot && /#(?:feedback|callback)$/.test(lead.source ?? '')
+  const feedback = !lead.productSnapshot && !lead.estimateSnapshot && !lead.offerSnapshot && /#(?:feedback|callback)$/.test(lead.source ?? '')
   const leadBotConfigured = process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID
-  const useChatGroup = lead.offerSnapshot || ((feedback || lead.estimateSnapshot) && !leadBotConfigured)
+  const useChatGroup = lead.offerSnapshot || ((feedback || lead.estimateSnapshot || lead.productSnapshot) && !leadBotConfigured)
   const token = useChatGroup ? process.env.TELEGRAM_CHAT_BOT_TOKEN : process.env.TELEGRAM_BOT_TOKEN
   const chatId = useChatGroup ? process.env.TELEGRAM_CHAT_GROUP_ID : process.env.TELEGRAM_CHAT_ID
   if (!token || !chatId) throw new Error('Telegram is not configured')
 
   const details = feedback ? feedbackDetails(lead) : leadDetails(lead)
   const adminURL = leadAdminURL(lead.id)
-  if (lead.estimateSnapshot) {
+  if (lead.estimateSnapshot || lead.productSnapshot) {
     const full = details + (adminURL ? '\n'+adminURL : '')
     const attachment = new FormData()
     if (full.length > 4000) {
       attachment.set('chat_id',chatId)
-      attachment.set('caption','Запрос расчёта №'+lead.id+' · '+lead.estimateSnapshot.total)
-      attachment.set('document',new Blob([full],{type:'text/plain;charset=utf-8'}),'estimate-'+lead.id+'.txt')
+      attachment.set('caption',lead.productSnapshot ? 'Подборка товаров №'+lead.id : 'Запрос расчёта №'+lead.id+' · '+lead.estimateSnapshot?.total)
+      attachment.set('document',new Blob([full],{type:'text/plain;charset=utf-8'}),(lead.productSnapshot ? 'products-' : 'estimate-')+lead.id+'.txt')
     }
     const response = full.length > 4000 ? await requestTelegram(token,'sendDocument',attachment)
       : await requestTelegram(token,'sendMessage',{chat_id:chatId,text:full})

@@ -10,6 +10,7 @@ import {
 } from '@/lib/lead-notifications'
 import { LeadValidationError, normalizeLeadSubmission } from '@/lib/lead-validation'
 import { checkLeadRateLimit } from '@/lib/lead-rate-limit'
+import { productSnapshot, ProductSelectionError } from '@/products/snapshot'
 import { displayPrice, formats } from '@/funeral/model'
 
 import { estimateTariffs } from '@/prices/data'
@@ -26,7 +27,8 @@ class RequestBodyTooLargeError extends Error {}
 
 const readJsonBody = async (request: Request): Promise<unknown> => {
   const contentLength = request.headers.get('content-length')
-  if (contentLength && Number(contentLength) > MAX_BODY_BYTES) {
+  const limit = request.headers.get('x-lead-form') === 'products' ? 131072 : MAX_BODY_BYTES
+  if (contentLength && Number(contentLength) > limit) {
     throw new RequestBodyTooLargeError()
   }
 
@@ -40,7 +42,7 @@ const readJsonBody = async (request: Request): Promise<unknown> => {
       const { done, value } = await reader.read()
       if (done) break
       size += value.byteLength
-      if (size > MAX_BODY_BYTES) {
+      if (size > limit) {
         await reader.cancel()
         throw new RequestBodyTooLargeError()
       }
@@ -108,10 +110,17 @@ export async function POST(request: Request) {
   let submission
   let selection:unknown, version:unknown, estimateKey:string | undefined
   let offerId: number | undefined
+  let productItems: unknown, productKey: string | undefined
   let displayedPrice: unknown
   try {
     const body = await readJsonBody(request)
     submission = normalizeLeadSubmission(body)
+    if (body && typeof body === 'object' && 'productItems' in body) {
+      if ('selection' in body || 'offerId' in body || !('productKey' in body) || typeof body.productKey !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.productKey)) throw new LeadValidationError('Invalid selection')
+      productItems = body.productItems
+      productKey = 'products-' + body.productKey
+    }
     if (body && typeof body === 'object' && 'selection' in body) {
       if (!('estimateKey' in body) || typeof body.estimateKey!=='string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.estimateKey) || 'offerId' in body) throw new LeadValidationError('Invalid estimate')
       estimateKey=body.estimateKey
@@ -137,8 +146,14 @@ export async function POST(request: Request) {
 
   try {
     const payload = await getPayload({ config })
-    const priorReceipt = async () => estimateKey && (await payload.count({collection:'leads',where:{estimateKey:{equals:estimateKey}},overrideAccess:true})).totalDocs > 0
+    const receiptKey = productKey || estimateKey
+    const priorReceipt = async () => receiptKey && (await payload.count({collection:'leads',where:{estimateKey:{equals:receiptKey}},overrideAccess:true})).totalDocs > 0
     if (await priorReceipt()) return NextResponse.json({success:true})
+    const products = productKey ? await productSnapshot(payload, productItems) : undefined
+    if (products) {
+      submission.requestType = 'product'
+      submission.service = 'Подборка ритуальных товаров'
+    }
     let estimateSnapshot:Estimate | undefined
     if (estimateKey) {
       const tariffs = await estimateTariffs(submission.source)
@@ -163,7 +178,7 @@ export async function POST(request: Request) {
         collection: 'leads',
         data: {
           ...submission,
-          offerSnapshot, estimateSnapshot, estimateKey,
+          offerSnapshot, estimateSnapshot, estimateKey: receiptKey, productSnapshot: products,
           telegramStatus: 'pending',
           emailStatus: 'pending',
           notificationStatus: 'pending',
@@ -182,10 +197,11 @@ export async function POST(request: Request) {
     )
     return NextResponse.json({ success: true, id: lead.id }, { status: 201 })
   } catch (error) {
+    if (error instanceof ProductSelectionError) return errorResponse(error.message, 409)
     if (error instanceof EstimateError) return errorResponse(error.message,409)
-    if (estimateKey) {
+    if (estimateKey || productKey) {
       const payload=await getPayload({config})
-      if ((await payload.count({collection:'leads',overrideAccess:true,where:{estimateKey:{equals:estimateKey}}})).totalDocs) return NextResponse.json({success:true})
+      if ((await payload.count({collection:'leads',overrideAccess:true,where:{estimateKey:{equals:productKey || estimateKey}}})).totalDocs) return NextResponse.json({success:true})
     }
     console.error('[Leads] Could not save a new lead.')
     return errorResponse('Не удалось сохранить заявку. Попробуйте отправить её ещё раз.', 500)

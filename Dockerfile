@@ -38,6 +38,7 @@ COPY --from=builder /app/scripts/content-v4 ./scripts/content-v4
 COPY --from=builder /app/scripts/about ./scripts/about
 COPY --from=builder /app/scripts/info ./scripts/info
 COPY --from=builder /app/scripts/prices ./scripts/prices
+COPY --from=builder /app/scripts/products ./scripts/products
 COPY --from=builder /app/scripts/funeral ./scripts/funeral
 COPY --from=builder /app/content-import/RitualGroup24-V4-final ./content-import/RitualGroup24-V4-final
 COPY --from=builder /app/scripts/telegram-check.mjs ./scripts/telegram-check.mjs

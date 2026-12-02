@@ -60,7 +60,7 @@ const price = (record: RecordValue): CMSPrice => {
   }
 }
 
-const richText = (value: unknown): string | null => {
+export const richText = (value: unknown): string | null => {
   const parts: string[] = []
 
   const visit = (node: unknown): void => {

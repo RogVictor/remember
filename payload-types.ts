@@ -75,6 +75,7 @@ export interface Config {
     'service-categories': ServiceCategory;
     services: Service;
     products: Product;
+    'product-categories': ProductCategory;
     'price-items': PriceItem;
     'funeral-categories': FuneralCategory;
     'funeral-offers': FuneralOffer;
@@ -103,6 +104,7 @@ export interface Config {
     'service-categories': ServiceCategoriesSelect<false> | ServiceCategoriesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
+    'product-categories': ProductCategoriesSelect<false> | ProductCategoriesSelect<true>;
     'price-items': PriceItemsSelect<false> | PriceItemsSelect<true>;
     'funeral-categories': FuneralCategoriesSelect<false> | FuneralCategoriesSelect<true>;
     'funeral-offers': FuneralOffersSelect<false> | FuneralOffersSelect<true>;
@@ -1200,6 +1202,7 @@ export interface Product {
   title: string;
   slug: string;
   category?: string | null;
+  productCategory?: (number | null) | ProductCategory;
   summary?: string | null;
   description?: {
     root: {
@@ -1218,15 +1221,73 @@ export interface Product {
   } | null;
   images?: (number | Media)[] | null;
   gallery?: (number | Media)[] | null;
-  priceType: 'fixed' | 'range' | 'on-request';
+  mainImage?: (number | null) | Media;
+  needsImage?: boolean | null;
+  sku?: string | null;
+  recommended?: boolean | null;
+  seedKey?: string | null;
+  priceType: 'fixed' | 'range' | 'on-request' | 'from' | 'on_request';
   price?: number | null;
   priceMin?: number | null;
   priceMax?: number | null;
+  startingPrice?: number | null;
+  specifications?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Перетаскивайте группы и значения, чтобы изменить порядок.
+   */
+  optionGroups?:
+    | {
+        label: string;
+        required?: boolean | null;
+        visible?: boolean | null;
+        choices: {
+          label: string;
+          id?: string | null;
+        }[];
+        id?: string | null;
+      }[]
+    | null;
   isAvailable?: boolean | null;
   available?: boolean | null;
   sortOrder?: number | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-categories".
+ */
+export interface ProductCategory {
+  id: number;
+  title: string;
+  slug: string;
+  seedKey?: string | null;
+  summary?: string | null;
+  intro?: string | null;
+  image?: (number | null) | Media;
+  sortOrder?: number | null;
+  visible?: boolean | null;
+  related?: (number | ProductCategory)[] | null;
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
+  seoText?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  ogImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1429,6 +1490,15 @@ export interface Lead {
   status: 'new' | 'in-progress' | 'completed' | 'cancelled';
   source?: string | null;
   offerSnapshot?: string | null;
+  productSnapshot?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   estimateSnapshot?:
     | {
         [k: string]: unknown;
@@ -1564,6 +1634,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'products';
         value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'product-categories';
+        value: number | ProductCategory;
       } | null)
     | ({
         relationTo: 'price-items';
@@ -2219,19 +2293,76 @@ export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   category?: T;
+  productCategory?: T;
   summary?: T;
   description?: T;
   images?: T;
   gallery?: T;
+  mainImage?: T;
+  needsImage?: T;
+  sku?: T;
+  recommended?: T;
+  seedKey?: T;
   priceType?: T;
   price?: T;
   priceMin?: T;
   priceMax?: T;
+  startingPrice?: T;
+  specifications?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  optionGroups?:
+    | T
+    | {
+        label?: T;
+        required?: T;
+        visible?: T;
+        choices?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        id?: T;
+      };
   isAvailable?: T;
   available?: T;
   sortOrder?: T;
   seoTitle?: T;
   seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-categories_select".
+ */
+export interface ProductCategoriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  seedKey?: T;
+  summary?: T;
+  intro?: T;
+  image?: T;
+  sortOrder?: T;
+  visible?: T;
+  related?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  seoText?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  ogImage?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -2352,6 +2483,7 @@ export interface LeadsSelect<T extends boolean = true> {
   status?: T;
   source?: T;
   offerSnapshot?: T;
+  productSnapshot?: T;
   estimateSnapshot?: T;
   estimateKey?: T;
   notificationStatus?: T;
