@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 import { isAdminUser } from './access'
 
 export const Media: CollectionConfig = {
@@ -20,11 +20,13 @@ export const Media: CollectionConfig = {
     ],
   },
   access: {
-    read: ({ req }) => req.user ? true : {
-      or: [
-        { supplierSourcePath: { exists: false } },
-        { imageQAStatus: { equals: 'approved' } },
-      ],
+    read: ({ req }): boolean | Where => {
+      if (req.user) return true
+
+      const legacy: Where = { supplierSourcePath: { exists: false } }
+      const approved: Where = { imageQAStatus: { equals: 'approved' } }
+
+      return { or: [legacy, approved] }
     },
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
