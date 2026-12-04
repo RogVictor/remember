@@ -17,17 +17,24 @@ export function priceLabel(price: Price) {
   if (price.priceType === 'range' && price.maximum != null) return amount + ' – ' + rubles.format(price.maximum) + ' ₽'
   return (price.priceType === 'from' ? 'от ' : '') + amount + ' ₽'
 }
-export type Group = { id: string; label: string; required: boolean; choices: { id: string; label: string }[] }
+export type Group = { id: string; label: string; required: boolean; choices: { id: string; label: string; image?: CMSMedia; startingPrice?: number | null }[] }
+export function selectedPrice(base: Price, groups: Group[], options: Choices): Price {
+  for (const group of groups) {
+    const choice = group.choices.find(c => c.id === options[group.id])
+    if (choice?.startingPrice != null) return {priceType: 'from', amount: choice.startingPrice}
+  }
+  return base
+}
 export function publicGroups(product: Product): Group[] {
   return (product.optionGroups ?? []).flatMap(g => g.id && g.visible !== false ? [{
     id: g.id, label: g.label, required: !!g.required,
-    choices: g.choices.flatMap(v => v.id ? [{ id: v.id, label: v.label }] : []),
+    choices: g.choices.flatMap(v => v.id ? [{ id: v.id, label: v.label, startingPrice: v.startingPrice }] : []),
   }] : [])
 }
 export type CatalogItem = Price & {
   id: number; slug: string; title: string; summary?: string | null; description?: string | null;
   categoryId: number | null; category: string; sku?: string | null; recommended: boolean;
-  images: CMSMedia[]; cover: CMSMedia; groups: Group[]; specifications: NonNullable<Product['specifications']>;
+  images: CMSMedia[]; cover: CMSMedia; groups: Group[]; demonstrationNotice?: string | null; specifications: NonNullable<Product['specifications']>;
   offers: {title: string; href: string}[]
 }
 export type Choices = Record<string, string>

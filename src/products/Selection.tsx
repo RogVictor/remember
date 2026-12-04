@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Photo } from './Photo'
 import { usePathname } from 'next/navigation'
 import { CallbackForm, type ProductRequest } from '../CallbackForm'
-import { priceLabel, quantityLimit, validChoices, validLine, type Choices, type Group, type CatalogItem, type SelectionLine } from './model'
+import { priceLabel, quantityLimit, selectedPrice, validChoices, validLine, type Choices, type Group, type CatalogItem, type SelectionLine } from './model'
 
 type SavedLine = SelectionLine & {title: string; lineId: string}
 type Saved = {key: string; lines: SavedLine[]}
@@ -28,7 +28,9 @@ export function Options({groups, options, change}: {groups: Group[]; options: Ch
       else delete next[g.id]
       change(next)
     }}><option value="">{g.required ? 'Выберите вариант' : 'Уточнить позже'}</option>
-      {g.choices.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>)
+      {g.choices.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
+    {g.choices.filter(c => c.id === options[g.id] && c.image).map(c =>
+      <img key={c.id} src={c.image!.src || c.image!.url} width={120} alt={c.label}/>)}</label>)
 }
 export function Quantity({value, change}: {value: number; change(n: number): void}) {
   return <label className="pc-field">Количество<input type="number" required min={1} max={quantityLimit} step={1}
@@ -95,12 +97,12 @@ export function CatalogProvider({items, children}: {items: CatalogItem[]; childr
     const choices = p ? Object.fromEntries(Object.entries(line.options).filter(([k,v]) => p.groups.some(g => g.id === k && g.choices.some(c => c.id === v)))) : {}
     const stale = Object.keys(choices).length !== Object.keys(line.options).length
     if (p && !stale && validChoices(p.groups, choices)) requestItems.push({productId: p.id, options: choices, quantity: line.quantity,
-      title: p.title, slug: p.slug, priceType: p.priceType, amount: p.amount})
+      title: p.title, slug: p.slug, ...selectedPrice({priceType:p.priceType,amount:p.amount},p.groups,choices)})
     function amend(fields: Partial<SelectionLine>) {
       update(lines => lines.map(l => l.lineId === line.lineId ? {...l, ...fields} : l))
     }
     return <fieldset key={line.lineId} className="pc-line" disabled={busy}><legend>{p?.title || line.title}</legend>
-      {p ? <><Photo item={p}/><p>{priceLabel(p)} за единицу</p><Options groups={p.groups} options={choices} change={options => amend({options})}/>
+      {p ? <><Photo item={p}/><p>{priceLabel(selectedPrice(p,p.groups,choices))} за единицу</p><Options groups={p.groups} options={choices} change={options => amend({options})}/>
         {stale && <button type="button" onClick={() => amend({options: choices})}>Сбросить устаревшие варианты</button>}
         <Quantity value={line.quantity} change={n => {if (Number.isInteger(n) && n >= 1 && n <= quantityLimit) amend({quantity: n})}}/></> :
         <p>Товар снят с публикации. Удалите его перед отправкой.</p>}

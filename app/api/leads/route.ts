@@ -178,7 +178,9 @@ export async function POST(request: Request) {
         collection: 'leads',
         data: {
           ...submission,
-          offerSnapshot, estimateSnapshot, estimateKey: receiptKey, productSnapshot: products,
+          offerSnapshot, estimateSnapshot, estimateKey: receiptKey, productSnapshot: products?.map(p => ({
+            ...p, href: '/products/' + encodeURIComponent(p.slug),
+          })),
           telegramStatus: 'pending',
           emailStatus: 'pending',
           notificationStatus: 'pending',

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdminUser } from './access'
 import { createPriceFields } from './priceFields'
+import { publicProductWhere } from '../src/products/visibility'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -12,7 +13,7 @@ export const Products: CollectionConfig = {
   },
   access: {
     read: ({ req }) =>
-      req.user ? true : { _status: { equals: 'published' } },
+      req.user ? true : publicProductWhere,
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => isAdminUser(req.user),
@@ -44,6 +45,9 @@ export const Products: CollectionConfig = {
     { name: 'sku', type: 'text', label: 'Артикул' },
     { name: 'recommended', type: 'checkbox', label: 'Рекомендуемый товар' },
     { name: 'seedKey', type: 'text', unique: true, admin: { hidden: true } },
+    { name: 'supplierImportKey', type: 'text', unique: true, admin: { readOnly: true }, access: { read: ({ req }) => Boolean(req.user) } },
+    { name: 'supplierCatalogSource', label: 'Исходная карточка поставщика', type: 'json', access: { read: ({ req }) => Boolean(req.user) } },
+    { name: 'demonstrationNotice', label: 'Предупреждение о демонстрационном образце', type: 'textarea' },
     ...createPriceFields(false, true),
     { name: 'startingPrice', type: 'number', min: 0, label: 'Ориентировочная цена от, ₽',
       admin: { condition: (_, data) => data.priceType === 'from' } },
@@ -56,6 +60,9 @@ export const Products: CollectionConfig = {
       { name: 'required', type: 'checkbox', label: 'Обязательный выбор' },
       { name: 'visible', type: 'checkbox', defaultValue: true, label: 'Показывать' },
       { name: 'choices', type: 'array', required: true, minRows: 1, label: 'Значения', fields: [
+        { name: 'sku', type: 'text', label: 'Артикул варианта' },
+        { name: 'startingPrice', type: 'number', min: 0, label: 'Цена варианта от, ₽' },
+        { name: 'image', type: 'upload', relationTo: 'media', label: 'Образец варианта' },
         { name: 'label', type: 'text', required: true, label: 'Значение' },
       ] },
     ] },

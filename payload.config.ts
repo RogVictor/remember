@@ -83,7 +83,7 @@ export default buildConfig({
     },
     disableCreateDatabase: process.env.NODE_ENV === 'production',
     migrationDir: path.resolve(dirname, 'migrations'),
-    push: process.env.NODE_ENV !== 'production',
+    push: process.env.NODE_ENV !== 'production' && process.env.PAYLOAD_DISABLE_SCHEMA_PUSH !== '1',
   }),
   sharp,
   typescript: { declare: false, outputFile: path.resolve(dirname, 'payload-types.ts') },

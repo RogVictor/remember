@@ -241,6 +241,8 @@ export interface Page {
  */
 export interface Media {
   id: number;
+  supplierSourcePath?: string | null;
+  imageQAStatus?: ('approved' | 'review_required' | 'supplier_photo_required') | null;
   illustrative?: boolean | null;
   importSha256?: string | null;
   /**
@@ -1310,6 +1312,17 @@ export interface Product {
   sku?: string | null;
   recommended?: boolean | null;
   seedKey?: string | null;
+  supplierImportKey?: string | null;
+  supplierCatalogSource?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  demonstrationNotice?: string | null;
   priceType: 'fixed' | 'range' | 'on-request' | 'from' | 'on_request';
   price?: number | null;
   priceMin?: number | null;
@@ -1331,6 +1344,9 @@ export interface Product {
         required?: boolean | null;
         visible?: boolean | null;
         choices: {
+          sku?: string | null;
+          startingPrice?: number | null;
+          image?: (number | null) | Media;
           label: string;
           id?: string | null;
         }[];
@@ -2432,6 +2448,9 @@ export interface ProductsSelect<T extends boolean = true> {
   sku?: T;
   recommended?: T;
   seedKey?: T;
+  supplierImportKey?: T;
+  supplierCatalogSource?: T;
+  demonstrationNotice?: T;
   priceType?: T;
   price?: T;
   priceMin?: T;
@@ -2453,6 +2472,9 @@ export interface ProductsSelect<T extends boolean = true> {
         choices?:
           | T
           | {
+              sku?: T;
+              startingPrice?: T;
+              image?: T;
               label?: T;
               id?: T;
             };
@@ -2656,6 +2678,8 @@ export interface ChatMessagesSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  supplierSourcePath?: T;
+  imageQAStatus?: T;
   illustrative?: T;
   importSha256?: T;
   alt?: T;
