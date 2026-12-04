@@ -8,12 +8,14 @@ import { groups, loadSource, local, sha, slug, source } from './supplier-source.
 
 const {values: flags} = parseArgs({options: {
   'dry-run': {type: 'boolean'}, apply: {type: 'boolean'}, resume: {type: 'boolean'},
-  target: {type: 'string'}, report: {type: 'string'},
+  target: {type: 'string'}, report: {type: 'string'}, 'backup-confirmed': {type: 'boolean'},
 }})
 assert.ok(!(flags.apply && flags['dry-run']))
-assert.ok(!flags.apply || flags.target === 'local-test', 'Для записи требуется --apply --target local-test')
+const production = flags.target === 'production'
+assert.ok(!flags.apply || ['local-test','production'].includes(flags.target), 'Для записи требуется явный --target')
+assert.ok(!production || !flags.apply || flags['backup-confirmed'], 'Production: сначала согласованные резервные копии БД и Media')
 const report = {mode: flags.apply ? 'apply' : 'dry-run', resume: Boolean(flags.resume), conflicts: [], categories: [], products: [], media: []}
-const defaultReport = path.join(local, flags.target ? report.mode + '.json' : 'source-check.json')
+const defaultReport = path.join(local, production ? 'production-' + report.mode + '.json' : flags.target ? report.mode + '.json' : 'source-check.json')
 const reportFile = flags.report ?? defaultReport
 const save = () => writeFile(reportFile, JSON.stringify(report, null, 2))
 const list = (payload, collection, options = {}) => payload.find({collection, depth: 0, pagination: false, ...options}).then(r => r.docs)
@@ -22,6 +24,26 @@ const counts = (rows, key) => Object.fromEntries([...new Set(rows.map(r => r[key
 const identify = p => ({key: p.import_key, title: p.supplier_name})
 const catalog = await loadSource()
 const {items, images, categories} = catalog
+// Eight exact image hashes approved by the owner after the local import.
+// Preserve the supplier manifest and source data; only set the editorial QA status.
+const approvedHashes = new Set([
+  '480585aca6f45f6484fbf15a22866a919e0dcbd5638ff03cf98fd2dd0860fef2',
+  '2a8794ee37ef404e06821b7af7452779239402da7c8b546ecd92684bcee22313',
+  'f5d48b74f184049525b180015f5b095074a84f13dbb4e74bc8be4382cad8d393',
+  '3967857f545e7ccba3515b9b21bf88f2c1054388785eabc7d357838d6371e0fb',
+  'a70849a69b5a8eda9855df7c51f229fb9b0e3f1d90096b400bdb3a6d64f7153a',
+  'f3fe27d08ded60764c75ee261bba0008e208b41bde89c593eea6d34dfca989e4',
+  '079cadcab729a224ec76a510e8ef8a8be1506c52047382df1b31a7115e7abc4f',
+  '5a658872cec4de796b66baaefcc92047742b0a2e91b204b8a1b2c09c08020405',
+])
+const effectiveQA = f => production && approvedHashes.has(f.sha256) && f.qa_status === 'review_required' ? 'approved' : f.qa_status
+if (production) {
+  assert.equal(images.filter(f => effectiveQA(f) === 'approved').length, 539)
+  assert.equal(images.filter(f => effectiveQA(f) === 'supplier_photo_required').length, 2)
+  assert.equal(images.filter(f => approvedHashes.has(f.sha256) && f.qa_status === 'review_required').length, 8)
+  report.target = 'production'
+  report.editorialApprovedHashes = [...approvedHashes]
+}
 Object.assign(report, {
   source: {products: items.length, categories: categories.length, images: images.length,
     fingerprint: sha(JSON.stringify(catalog)), qa: counts(images,'qa_status'),
@@ -34,16 +56,25 @@ Object.assign(report, {
 
 async function run() {
   if (!flags.target && !flags.apply) { report.scope = 'source-only'; return }
-  assert.equal(flags.target, 'local-test')
+  assert.ok(['local-test','production'].includes(flags.target))
   const env = process.env
-  for (const key of ['NODE_ENV','VERCEL_ENV','APP_ENV','DEPLOY_ENV','ENVIRONMENT']) assert.ok(!/prod/i.test(env[key] ?? ''), key)
-  assert.ok(['test','development'].includes(env.NODE_ENV))
-  for (const key of ['SITE_URL','NEXT_PUBLIC_SITE_URL']) assert.ok(!env[key] || ['localhost','127.0.0.1'].includes(new URL(env[key]).hostname))
   const url = new URL(env.DATABASE_URL)
-  assert.equal(url.hostname, '127.0.0.1')
-  assert.equal(url.pathname, '/rg24_supplier_local_test')
   assert.ok(!url.search && !env.PGOPTIONS && !env.PGHOSTADDR)
-  assert.equal(await realpath(env.PAYLOAD_MEDIA_DIR), await realpath(path.join(local,'media')))
+  if (production) {
+    assert.equal(env.NODE_ENV, 'production')
+    assert.equal(url.hostname, 'db')
+    assert.equal(url.port, '5432')
+    assert.equal(url.pathname, '/funeral_site')
+    assert.equal(decodeURIComponent(url.username), 'payload')
+    assert.equal(await realpath(env.PAYLOAD_MEDIA_DIR), '/app/media')
+  } else {
+    for (const key of ['NODE_ENV','VERCEL_ENV','APP_ENV','DEPLOY_ENV','ENVIRONMENT']) assert.ok(!/prod/i.test(env[key] ?? ''), key)
+    assert.ok(['test','development'].includes(env.NODE_ENV))
+    for (const key of ['SITE_URL','NEXT_PUBLIC_SITE_URL']) assert.ok(!env[key] || ['localhost','127.0.0.1'].includes(new URL(env[key]).hostname))
+    assert.equal(url.hostname, '127.0.0.1')
+    assert.equal(url.pathname, '/rg24_supplier_local_test')
+    assert.equal(await realpath(env.PAYLOAD_MEDIA_DIR), await realpath(path.join(local,'media')))
+  }
   env.PAYLOAD_DISABLE_SCHEMA_PUSH = '1'
   const client = new pg.Client({connectionString: url.href})
   let payload
@@ -51,8 +82,14 @@ async function run() {
     await client.connect()
     const {rows: [db]} = await client.query("select current_database() as name, inet_server_addr()::text as host, inet_server_port() as port, current_setting('data_directory') as directory")
     assert.equal(db.name, url.pathname.slice(1))
-    assert.equal(db.host, '127.0.0.1/32')
-    assert.equal(await realpath(db.directory), await realpath(path.join(local,'pgdata')))
+    if (production) {
+      assert.ok(db.host)
+      assert.equal(db.port, 5432)
+      assert.equal(db.directory, '/var/lib/postgresql/data')
+    } else {
+      assert.equal(db.host, '127.0.0.1/32')
+      assert.equal(await realpath(db.directory), await realpath(path.join(local,'pgdata')))
+    }
     report.database = db
     await client.query('select pg_advisory_lock(20261204,514)')
     const {getPayload} = await import('payload')
@@ -83,7 +120,8 @@ async function run() {
         const m = paths.get(f.file) ?? hashes.get(f.sha256)
         if (m && (m.supplierSourcePath !== f.file || m.importSha256 !== f.sha256 ||
           sha(await readFile(path.join(env.PAYLOAD_MEDIA_DIR,m.filename))) !== f.sha256)) report.conflicts.push({file:f.file, reason:'media'})
-        report.media.push({file:f.file, sha256:f.sha256, status:f.qa_status, id:m?.id, action:m ? 'reuse' : 'create'})
+        if (production && m && m.imageQAStatus !== effectiveQA(f)) report.conflicts.push({file:f.file,reason:'editorial QA differs'})
+        report.media.push({file:f.file, sha256:f.sha256, status:effectiveQA(f), id:m?.id, action:m ? 'reuse' : 'create'})
       }
     }
     for (const c of categories) {
@@ -97,19 +135,30 @@ async function run() {
     const publicRows = async collection => list(payload,collection,{overrideAccess:false, draft:false})
     const old = await publicRows('products')
     const oldCategories = await publicRows('product-categories')
-    assert.equal(old.length,165)
+    if (production) assert.ok(old.length > 0, 'Production catalog is unexpectedly empty')
+    else assert.equal(old.length,165)
     assert.ok(old.every(p => !keys.has(p.supplierImportKey) && !items.some(i => slug(i) === p.slug)))
     report.publicBefore = {products:old.length,categories:oldCategories.length}
     if (!flags.apply) return
-    const prior = JSON.parse(await readFile(path.join(local,'dry-run.json'),'utf8'))
+    const prior = JSON.parse(await readFile(path.join(local,production ? 'production-dry-run.json' : 'dry-run.json'),'utf8'))
     assert.ok(prior.mode === 'dry-run' && prior.success && prior.database?.directory === db.directory &&
       prior.source.fingerprint === report.source.fingerprint && !prior.conflicts.length,
-      'Сначала выполните --dry-run --target local-test со стандартным отчётом')
-    const backup = path.join(local,'backup-' + Date.now() + '.dump')
-    const dump = env.PG_DUMP || (process.platform === 'win32' ? 'C:/Program Files/PostgreSQL/18/bin/pg_dump.exe' : 'pg_dump')
-    execFileSync(dump,['-h',url.hostname,'-p',String(db.port),'-U',decodeURIComponent(url.username),'-Fc','-f',backup,db.name],
-      {env:{...env, PGPASSWORD:decodeURIComponent(url.password)},stdio:'pipe'})
-    report.backup = backup
+      'Сначала выполните --dry-run с тем же --target со стандартным отчётом')
+    if (production) {
+      assert.equal(prior.target, 'production')
+      assert.deepEqual(prior.database, db)
+      assert.deepEqual(prior.editorialApprovedHashes, report.editorialApprovedHashes)
+      assert.deepEqual(prior.publicBefore, report.publicBefore)
+    }
+    if (production) {
+      report.backup = 'External PostgreSQL and Media backup confirmed by operator'
+    } else {
+      const backup = path.join(local,'backup-' + Date.now() + '.dump')
+      const dump = env.PG_DUMP || (process.platform === 'win32' ? 'C:/Program Files/PostgreSQL/18/bin/pg_dump.exe' : 'pg_dump')
+      execFileSync(dump,['-h',url.hostname,'-p',String(db.port),'-U',decodeURIComponent(url.username),'-Fc','-f',backup,db.name],
+        {env:{...env, PGPASSWORD:decodeURIComponent(url.password)},stdio:'pipe'})
+      report.backup = backup
+    }
     for (const [i,c] of categories.entries()) {
       const row = report.categories[i]
       const opts = {collection:'product-categories',depth:0,draft:true}
@@ -128,7 +177,7 @@ async function run() {
             const doc = await payload.create({collection:'media',depth:0,req:{transactionID:tx},
               file:{name:'supplier-' + f.sha256 + '.webp',data:bytes,mimetype:'image/webp',size:bytes.length},
               context:{catalogOriginalBytes:bytes.length},data:{alt:p.supplier_name,illustrative:p.illustrative,
-                supplierSourcePath:f.file,importSha256:f.sha256,imageQAStatus:f.qa_status}})
+                supplierSourcePath:f.file,importSha256:f.sha256,imageQAStatus:row.status}})
             const master = path.join(env.PAYLOAD_MEDIA_DIR,doc.filename)
             if (sha(await readFile(master)) !== f.sha256) await writeFile(master,bytes)
             assert.equal(sha(await readFile(master)),f.sha256)
