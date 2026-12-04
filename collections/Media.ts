@@ -20,12 +20,14 @@ export const Media: CollectionConfig = {
     ],
   },
   access: {
-    read: () => true,
+    read: ({ req }) => req.user ? true : { supplierSourcePath: { exists: false } },
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => isAdminUser(req.user),
   },
   fields: [
+    { name: 'supplierSourcePath', type: 'text', unique: true, label: 'Исходный путь поставщика' },
+    { name: 'imageQAStatus', type: 'select', options: ['approved', 'review_required', 'supplier_photo_required'], label: 'Проверка изображения' },
     { name: 'illustrative', type: 'checkbox', label: 'Сгенерированное иллюстративное изображение' },
     { name: 'importSha256', type: 'text', unique: true, admin: { hidden: true } },
     { name: 'alt', type: 'text', label: 'Alt-текст', admin: { description: 'Опишите содержание изображения. Для декоративного изображения оставьте поле пустым и отметьте его ниже.' } },

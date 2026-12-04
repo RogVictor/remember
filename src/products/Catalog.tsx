@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Options, Quantity, useCatalog } from './Selection'
-import { priceLabel, priceNotice, productPath, type CatalogItem, type Choices } from './model'
+import { priceLabel, priceNotice, productPath, selectedPrice, type CatalogItem, type Choices } from './model'
 
 import { Photo } from './Photo'
 
@@ -27,7 +27,8 @@ export function ProductView({item, quick = false}: {item: CatalogItem; quick?: b
       {item.sku && <p>Артикул {item.sku}</p>}<p>{item.summary}</p>
       {!quick && item.description && <p className="pc-description">{item.description}</p>}
       {!!item.specifications.length && <dl>{item.specifications.map((s,i) => <div key={s.id || i}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>}
-      <strong className="pc-price">{priceLabel(item)}</strong><Notice item={item}/>
+      {item.demonstrationNotice && <p className="pc-notice">{item.demonstrationNotice}</p>}
+      <strong className="pc-price">{priceLabel(selectedPrice(item, item.groups, options))}</strong><Notice item={item}/>
       <form className="pc-order" onSubmit={e => {e.preventDefault(); setResult(add(item, options, quantity))}}>
         <Options groups={item.groups} options={options} change={setOptions}/>
         <Quantity value={quantity} change={setQuantity}/><button className="btn" type="submit">Добавить в подборку</button>

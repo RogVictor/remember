@@ -39,7 +39,12 @@ export const catalogData = cache(async () => {
       id: p.id, title: p.title, slug: p.slug, categoryId, category: category?.title || p.category || '',
       sku: p.sku, summary: p.summary, description: richText(p.description), recommended: !!p.recommended,
       images: [...new Map(images.map(img => [img.url, img])).values()], cover: category?.image ?? { url: '/products/catalog.webp', alt: 'Обложка каталога' },
-      groups: publicGroups(p), specifications: p.specifications ?? [], offers: links.get(p.id) ?? [], ...currentPrice(p),
+      groups: publicGroups(p).map(group => {
+        const choices = p.optionGroups?.find(g => g.id === group.id)?.choices
+        return {...group, choices: group.choices.map(choice => ({
+          ...choice, image: photo(choices?.find(c => c.id === choice.id)?.image) ?? undefined,
+        }))}
+      }), demonstrationNotice: p.demonstrationNotice, specifications: p.specifications ?? [], offers: links.get(p.id) ?? [], ...currentPrice(p),
     }
     return {...item, seoTitle: p.seoTitle, seoDescription: p.seoDescription, updatedAt: p.updatedAt}
   })

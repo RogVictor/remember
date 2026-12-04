@@ -1,9 +1,6 @@
 name: Deploy to VPS
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 concurrency:
@@ -12,6 +9,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Build and deploy
     runs-on: ubuntu-latest
 
@@ -100,7 +98,13 @@ jobs:
             node --import=./scripts/payload-cli-loader.mjs --input-type=module \
             -e "import {getPayload} from 'payload'; import config from './payload.config.ts'; await config"
 
-                    echo "=== Creating database backup ==="
+          echo "=== Pausing application writes for backups ==="
+          # If backup fails before migrations, restart the unchanged container.
+          trap 'rc=$?; echo "ERROR: Backup failed; restarting previous application."; docker compose start app || true; exit "$rc"' ERR
+          docker compose stop app
+          umask 077
+
+          echo "=== Creating database backup ==="
           mkdir -p backups
           chmod 700 backups
 
@@ -120,32 +124,26 @@ jobs:
 
           echo "Database backup verified: $BACKUP_FILE"
 
-          if ! docker exec "$CURRENT_CONTAINER" test -f /app/scripts/products/images/seed.mjs; then
-            docker exec "$CURRENT_CONTAINER" tar -czf - -C /app/media . > "${BACKUP_FILE%.dump}-media.tar.gz"
-            chmod 600 "${BACKUP_FILE%.dump}-media.tar.gz"
-            tar -tzf "${BACKUP_FILE%.dump}-media.tar.gz" > /dev/null
-          fi
+          echo "=== Creating Media backup ==="
+          MEDIA_BACKUP="${BACKUP_FILE%.dump}-media.tar.gz"
+          docker run --rm --volumes-from "$CURRENT_CONTAINER":ro \
+            --entrypoint tar "$PREVIOUS_IMAGE_ID" -czf - -C /app/media . > "$MEDIA_BACKUP"
+          chmod 600 "$MEDIA_BACKUP"
+          test -s "$MEDIA_BACKUP"
+          tar -tzf "$MEDIA_BACKUP" > /dev/null
+          echo "Media backup verified: $MEDIA_BACKUP"
+
+          # After migration starts, do not restart the old app on migration failure.
+          trap - ERR
           echo "=== Applying database migrations ==="
-          APP_IMAGE_TAG="$NEW_TAG" docker compose run \
-            --interactive=false --rm --no-deps app npm run payload:migrate
-
-          APP_IMAGE_TAG="$NEW_TAG" docker compose run \
-            --interactive=false --rm --no-deps app npm run products:seed -- --initial-only
-
-          APP_IMAGE_TAG="$NEW_TAG" docker compose run \
-            --interactive=false --rm --no-deps app npm run products:images:seed -- --dry-run
-          APP_IMAGE_TAG="$NEW_TAG" docker compose run \
-            --interactive=false --rm --no-deps app npm run products:images:seed -- --apply
-
-          APP_IMAGE_TAG="$NEW_TAG" docker compose run \
-            --interactive=false --rm --no-deps app npm run prices:seed -- --apply
-
-          # Initialize on the upgrade from an image predating the About editor.
-          # Keeping this out of subsequent releases respects intentional page removal.
-          if ! docker exec "$CURRENT_CONTAINER" test -f /app/scripts/about/seed.mjs; then
-            APP_IMAGE_TAG="$NEW_TAG" docker compose run \
-              --interactive=false --rm --no-deps app npm run about:seed -- --apply
+          if ! APP_IMAGE_TAG="$NEW_TAG" docker compose run \
+            --interactive=false --rm --no-deps app npm run payload:migrate; then
+            echo "ERROR: Migration failed. Application remains stopped; inspect before recovery."
+            echo "Backups: $BACKUP_FILE and $MEDIA_BACKUP"
+            exit 1
           fi
+
+          # Seeds are run separately, only when explicitly requested.
 
           rollback_application() {
             echo "=== Restoring previous application image ==="
@@ -306,3 +304,4 @@ jobs:
           docker system df
 
           echo "=== Finished ==="
+          REMOTE

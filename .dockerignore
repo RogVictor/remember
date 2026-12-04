@@ -1,5 +1,9 @@
 node_modules
 .next
+.supplier-local
+supplier-studio-v3
+catalog-inventory-*
+ritualgroup24_supplier_catalog*.zip
 .git
 .env
 .env.*

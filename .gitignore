@@ -10,3 +10,6 @@ dist
 # Database backups
 backups/
 content-import/.work/
+supplier-studio-v3
+/ritualgroup24_supplier_catalog_final_v3.1_demo_plates.zip
+/.supplier-local/

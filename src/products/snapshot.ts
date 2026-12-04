@@ -1,11 +1,11 @@
 import type { Payload, Where } from 'payload'
 import type { Product, ProductCategory } from '../../payload-types'
-import { currentPrice, publicGroups, validChoices, validLine, type ProductSnapshot } from './model'
+import { publicProductWhere } from './visibility'
+import { currentPrice, publicGroups, selectedPrice, validChoices, validLine, type ProductSnapshot } from './model'
 
 export class ProductSelectionError extends Error {}
 export const catalogWhere = (categoryIds: number[]): Where => ({and: [
-  { _status: {equals: 'published'} },
-  { or: [{isAvailable: {equals: true}}, {and: [{isAvailable: {exists: false}}, {available: {not_equals: false}}]}] },
+  publicProductWhere,
   { or: [{productCategory: {exists: false}}, ...(categoryIds.length ? [{productCategory: {in: categoryIds}}] : [])] },
 ]})
 export async function productSnapshot(payload: Payload, raw: unknown): Promise<ProductSnapshot[]> {
@@ -27,6 +27,6 @@ export async function productSnapshot(payload: Payload, raw: unknown): Promise<P
       options: groups.flatMap(g => {
         const choice = g.choices.find(v => v.id === line.options[g.id])
         return choice ? [{group: g.label, value: choice.label}] : []
-      }), ...currentPrice(product)}
+      }), ...selectedPrice(currentPrice(product),groups,line.options)}
   })
 }
