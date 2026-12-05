@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { Options, Quantity, useCatalog } from './Selection'
-import { priceLabel, priceNotice, productPath, selectedPrice, type CatalogItem, type Choices } from './model'
+import { catalogPagePath, pageSize, priceLabel, priceNotice, productPath, selectedPrice, type CatalogItem, type Choices } from './model'
 
 import { Photo } from './Photo'
 
@@ -10,7 +10,7 @@ function Notice({item}: {item: CatalogItem}) {
   return <p className="pc-notice">{item.priceType === 'from' ? priceNotice : 'Наличие, комплектация и итоговая стоимость уточняются у специалиста.'}</p>
 }
 
-export function ProductView({item, quick = false}: {item: CatalogItem; quick?: boolean}) {
+export function ProductView({item, heading, quick = false}: {item: CatalogItem; heading?: string; quick?: boolean}) {
   const {add, open} = useCatalog()
   const [picture, setPicture] = useState(0)
   const [quantity, setQuantity] = useState(1)
@@ -23,7 +23,7 @@ export function ProductView({item, quick = false}: {item: CatalogItem; quick?: b
       {images.length > 1 && <div className="pc-thumbs">{images.map((photo, i) => <button type="button" key={photo.url} aria-label={'Фото ' + (i + 1)} aria-pressed={picture === i} onClick={() => setPicture(i)}>
         <img src={photo.src || photo.url} alt=""/></button>)}</div>}
     </div>
-    <div className="pc-details-body"><small>{item.category}</small><Heading>{item.title}</Heading>
+    <div className="pc-details-body"><small>{item.category}</small><Heading>{heading || item.title}</Heading>
       {item.sku && <p>Артикул {item.sku}</p>}<p>{item.summary}</p>
       {!quick && item.description && <p className="pc-description">{item.description}</p>}
       {!!item.specifications.length && <dl>{item.specifications.map((s,i) => <div key={s.id || i}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}</dl>}
@@ -50,15 +50,14 @@ function ProductCard({item, show}: {item: CatalogItem; show(p: CatalogItem): voi
         <button type="button" className="pc-text" aria-haspopup="dialog" onClick={() => show(item)}>Быстрый просмотр</button></div>
       {result && <small role="status">{result}</small>}</div></article>
 }
-const pageSize = 12
-export function Catalog({categoryId, categories}: {categoryId?: number; categories: {id: number; title: string}[]}) {
+export function Catalog({categoryId, categories, path, initialPage}: {path: string; initialPage: number; categoryId?: number; categories: {id: number; title: string}[]}) {
   const {items} = useCatalog()
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [recommended, setRecommended] = useState(false)
   const [sort, setSort] = useState('order')
-  const [page, setPage] = useState(1)
+  const [filteredPage, setPage] = useState(1)
   const [quick, setQuick] = useState<CatalogItem | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -78,6 +77,13 @@ export function Catalog({categoryId, categories}: {categoryId?: number; categori
   if (sort === 'name') list.sort((a,b) => a.title.localeCompare(b.title, 'ru'))
   if (sort === 'low' || sort === 'high') list.sort((a,b) => a.amount == null ? (b.amount == null ? 0 : 1) : b.amount == null ? -1 : (a.amount - b.amount) * (sort === 'low' ? 1 : -1))
   const pages = Math.ceil(list.length / pageSize)
+  const filtered = Boolean(query || category || maxPrice || recommended || sort !== 'order')
+  const page = filtered ? filteredPage : initialPage
+  function pageLink(next: number, label: string) {
+    if (next < 1 || next > pages) return <button disabled>{label}</button>
+    if (filtered) return <button onClick={() => move(next)}>{label}</button>
+    return <Link prefetch={false} href={catalogPagePath(path, next) + '#catalog'}>{label}</Link>
+  }
   function move(next: number) {setPage(next); document.getElementById('catalog')?.scrollIntoView({block: 'start'})}
   return <section id="catalog" className="pc-section"><div className="pc-section-title"><h2>Каталог товаров</h2><span aria-live="polite">Найдено · {list.length}</span></div>
     <div className="pc-filters" onChange={() => setPage(1)}>
@@ -90,7 +96,7 @@ export function Catalog({categoryId, categories}: {categoryId?: number; categori
     </div>
     {list.length ? <div className="pc-grid">{list.slice((page-1)*pageSize,page*pageSize).map(p => <ProductCard key={p.id} item={p} show={item => {setQuick(item); dialog.current?.showModal()}}/>)}</div> :
       <p>По этим условиям товаров нет. Попробуйте изменить поиск или фильтры.</p>}
-    {pages > 1 && <nav className="pc-pages" aria-label="Страницы каталога"><button disabled={page <= 1} onClick={() => move(page-1)}>← Назад</button><span>{page} из {pages}</span><button disabled={page >= pages} onClick={() => move(page+1)}>Далее →</button></nav>}
+    {pages > 1 && <nav className="pc-pages" aria-label="Страницы каталога">{pageLink(page-1, '← Назад')}<span>{page} из {pages}</span>{pageLink(page+1, 'Далее →')}</nav>}
     <dialog className="pc-dialog" aria-label="Быстрый просмотр" ref={dialog} onClose={() => setQuick(null)}>
       <button type="button" className="pc-close" aria-label="Закрыть быстрый просмотр" onClick={() => dialog.current?.close()}>×</button>
       {quick && <ProductView key={quick.id} item={quick} quick/>}</dialog>

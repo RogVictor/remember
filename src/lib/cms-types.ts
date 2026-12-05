@@ -69,6 +69,7 @@ export type CMSFAQ = {
 
 
 export type CMSCompanySettings = {
+  allowIndexing?: boolean
   schemaOrganizationType?: 'Organization' | 'FuneralHome'
   serviceRegions?: string[]
   additionalPhone: string

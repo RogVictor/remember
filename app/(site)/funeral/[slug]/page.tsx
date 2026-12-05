@@ -47,7 +47,7 @@ export async function generateMetadata(props: Props) {
       seoDescription: o.seoDescription,
       openGraph: { title: o.ogTitle, description: o.ogDescription, image },
     },
-    indexing: indexingEnabled() && (await props.searchParams).preview !== '1',
+    indexing: indexingEnabled((await getCompanySettings()).allowIndexing) && (await props.searchParams).preview !== '1',
   })
 }
 export default async function Page(props: Props) {

@@ -48,7 +48,7 @@
 .pc-card .pc-actions { margin-top: .85rem; }
 .pc-text { background: transparent; border: 0; padding: .4rem 0; color: var(--wine-dark); text-decoration: underline; text-underline-offset: .2em; }
 .pc-pages { justify-content: center; margin: 1.5rem 0; }
-.pc-pages button { border: 1px solid var(--line); padding: .55rem .9rem; background: white; color: var(--wine-dark); }
+.pc-pages a, .pc-pages button { text-decoration: none; border: 1px solid var(--line); padding: .55rem .9rem; background: white; color: var(--wine-dark); }
 .pc-pages button:disabled { opacity: .45; }
 .pc-detail { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(1.25rem,4vw,3.5rem); align-items: start; }
 .pc-photo .pc-illustration { position: static; padding: .4rem .6rem; color: #514a43; background: transparent; }

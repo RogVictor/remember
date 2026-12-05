@@ -4,6 +4,8 @@ import type { CMSMedia } from '../lib/cms-types'
 export const priceNotice = 'Указана ориентировочная стоимость от. Наличие, комплектация и итоговая стоимость уточняются у специалиста.'
 export const productPath = (slug: string) => '/products/' + encodeURIComponent(slug)
 export const categoryPath = (slug: string) => '/products/category/' + encodeURIComponent(slug)
+export const pageSize = 12
+export const catalogPagePath = (path: string, page: number) => page > 1 ? path + '?page=' + page : path
 export const quantityLimit = 99
 export type Price = { priceType: Product['priceType']; amount: number | null; maximum?: number | null }
 export function currentPrice(p: Product): Price {

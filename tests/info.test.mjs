@@ -111,7 +111,7 @@ test('миграция старых данных, конкурентный seed,
   }
   for(const question of ['Какие документы могут понадобиться?','Можно ли выбрать только отдельные услуги?','Как узнать итоговую стоимость?','Можно ли обратиться ночью?'])
     await create('faqs',{question,answer:'Ответ редактора для проверки.'})
-  await p.updateGlobal({slug:'company-settings',data:{companyName:'Ритуал Групп 24',phone:'+7 (000) 000-00-42'}})
+  await p.updateGlobal({slug:'company-settings',data:{allowIndexing:true,companyName:'Ритуал Групп 24',phone:'+7 (000) 000-00-42'}})
   const before=await counts()
   const plan=await seedInfo(p)
   assert.equal(plan.entries.length,15)

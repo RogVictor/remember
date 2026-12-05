@@ -70,7 +70,7 @@ test('публикация, связанные записи, файлы, SEO и 
   const legalSettings = await payload.findGlobal({ slug: 'company-settings', depth: 0 })
   assert.ok(legalSettings.legalDetails.legalName.includes('Макаров'))
   assert.ok(!legalSettings.legalDetails.confirmed)
-  await payload.updateGlobal({ slug: 'company-settings', data: { companyName: 'Ритуал Групп 24', phone: '+7 (000) 000-00-02' } })
+  await payload.updateGlobal({ slug: 'company-settings', data: { allowIndexing: true, companyName: 'Ритуал Групп 24', phone: '+7 (000) 000-00-02' } })
   const edit = (data, draft = false) => payload.update({ collection: 'site-seo', id, depth: 0, draft, data })
   const baseline = await html('/about?utm_source=fixture')
   assert.equal((baseline.match(/<h1[ >]/g) || []).length, 1)

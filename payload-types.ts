@@ -2813,6 +2813,10 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
  */
 export interface CompanySetting {
   id: number;
+  /**
+   * Включайте по решению владельца. Требуется SEO_INDEXING_ENABLED=true на сервере.
+   */
+  allowIndexing?: boolean | null;
   legalDetails?: {
     confirmed?: boolean | null;
     legalName?: string | null;
@@ -2911,6 +2915,7 @@ export interface FuneralSetting {
  * via the `definition` "company-settings_select".
  */
 export interface CompanySettingsSelect<T extends boolean = true> {
+  allowIndexing?: T;
   legalDetails?:
     | T
     | {

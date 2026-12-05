@@ -35,6 +35,7 @@ try {
         SELECT id, title, slug, seo_title, seo_description, og_image_id, 'published', true FROM pages WHERE slug = 'seo-legacy';
     `)
     await payload.db.migrate({ migrations })
+    await payload.updateGlobal({ slug: 'company-settings', data: { allowIndexing: true } })
     const legacy = (await payload.find({ collection: 'pages', where: { slug: { equals: 'seo-legacy' } } })).docs[0]
     assert.equal(legacy.seoTitle, 'Старый Title')
     assert.equal(legacy.seoDescription, 'Старый Description')

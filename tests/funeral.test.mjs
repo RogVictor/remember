@@ -27,6 +27,7 @@ test('funeral catalogue, publication, backlinks and estimate delivery', async (t
   const { default: config } = await import('../payload.config.ts')
   const payload = await getPayload({ config })
   t.after(() => payload.destroy())
+  await payload.updateGlobal({ slug: 'company-settings', data: { allowIndexing: true } })
   const find = () =>
     payload.find({
       collection: 'funeral-offers',

@@ -10,6 +10,8 @@ export const CompanySettings: GlobalConfig = {
     update: ({ req }) => isAdminUser(req.user),
   },
   fields: [
+    { name: 'allowIndexing', type: 'checkbox', defaultValue: false, label: 'Разрешить индексацию сайта',
+      admin: { description: 'Включайте по решению владельца. Требуется SEO_INDEXING_ENABLED=true на сервере.' } },
     { name: 'legalDetails', label: 'Публичные реквизиты', type: 'group',
       access: { read: ({ req }) => !!req.user || req.context.aboutRendering === true },
       fields: [

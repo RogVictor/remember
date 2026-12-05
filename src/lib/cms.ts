@@ -231,6 +231,7 @@ export const getCompanySettings = cache(async (): Promise<CMSCompanySettings> =>
     const contactCity = text(values.city)
 
     return {
+      allowIndexing: settings.allowIndexing === true,
       additionalPhone: optionalText(values.additionalPhone, DEFAULT_COMPANY_SETTINGS.additionalPhone),
       address: optionalText(values.address, DEFAULT_COMPANY_SETTINGS.address),
       brandSlogan: optionalText(values.brandSlogan, DEFAULT_COMPANY_SETTINGS.brandSlogan),

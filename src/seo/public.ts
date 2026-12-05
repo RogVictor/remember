@@ -21,7 +21,7 @@ export const staticSeoInput = cache(async (path: StaticRoute): Promise<SeoInput>
     description: path === '/funeral' ? 'Организация похорон в Москве и Московской области. Комплексы для захоронения и кремации, состав ритуальных услуг и помощь в организации церемонии.' : path === guidePath ? guideDescription : path === '/' ? fields?.homeIntro || hero.intro : companyDescription(company.city),
     companyName: path === '/' || path === guidePath ? undefined : company.companyName,
     path, origin: siteOrigin(), fields: path === '/' ? { ...fields, ogImage: fields?.ogImage || fields?.homeImage || company.heroImage || company.logo } : path === '/about' && fields ? { ...fields, ogImage: fields.ogImage || company.logo } : fields,
-    indexing: indexingEnabled() && (!['/about', '/info'].includes(path) || !!fields),
+    indexing: indexingEnabled(company.allowIndexing) && path !== '/legal' && (!['/about', '/info'].includes(path) || !!fields),
   }
 })
 
@@ -79,7 +79,7 @@ export const landingSeo = cache(async (slug: string) => {
   const input: SeoInput = {
     title: page.title, path, origin: siteOrigin(), fields: page, legacy: service, companyName: company.companyName,
     description: (article && page.legacyArticleSummary) || service?.summary || content.text.split('\n').find(line => line.trim()) || companyDescription(company.city),
-    indexing: indexingEnabled() && !inactive.has(page.id),
+    indexing: indexingEnabled(company.allowIndexing) && !inactive.has(page.id),
   }
   const landingKind = hasCatalog ? 'category' as const : serviceGroups.length ? 'service' as const : undefined
   return { input, page, company, type, services, breadcrumbs, related, extraCategory, landingKind, serviceLinks: catalog.serviceLinks }

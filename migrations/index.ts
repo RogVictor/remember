@@ -19,6 +19,7 @@ import * as migration_20261202_110755_product_images from './20261202_110755_pro
 import * as migration_20261202_152338_home_sections from './20261202_152338_home_sections';
 import * as migration_20261203_212502_supplier_catalog from './20261203_212502_supplier_catalog';
 import * as migration_20261204_095428_payload_fk_names from './20261204_095428_payload_fk_names';
+import * as migration_20261205_013829_indexing_control from './20261205_013829_indexing_control';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261204_095428_payload_fk_names.up,
     down: migration_20261204_095428_payload_fk_names.down,
-    name: '20261204_095428_payload_fk_names'
+    name: '20261204_095428_payload_fk_names',
+  },
+  {
+    up: migration_20261205_013829_indexing_control.up,
+    down: migration_20261205_013829_indexing_control.down,
+    name: '20261205_013829_indexing_control'
   },
 ];
