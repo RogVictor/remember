@@ -1,5 +1,6 @@
 'use client'
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { reachGoal } from '../lib/metrika'
 import { Icon } from '../about/Icon'
 import { CallbackButton } from '../about/CallbackButton'
 import { normalizeSearch } from '../info/search'
@@ -232,10 +233,20 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
   const [query, setQuery] = useState(''),
     [feedback, setFeedback] = useState('')
   const candidates = items.filter((i) => i.calculator && matches(i, query))
+  const version = estimate && estimateVersion(estimate)
+  const completed = useRef<string | null>(null)
+  useEffect(() => { completed.current = null }, [version])
+  function complete() {
+    if (version && completed.current !== version) {
+      completed.current = version
+      reachGoal('calculator_complete')
+    }
+  }
   async function copyEstimate() {
     if (!estimate) return
     try {
       await navigator.clipboard.writeText(estimateText(estimate))
+      complete()
       setFeedback('Расчёт скопирован.')
     } catch {
       setFeedback('Не удалось скопировать расчёт.')
@@ -353,7 +364,8 @@ export function Calculator({ exact, copy }: { exact: string; copy: string }) {
                 <p>Предварительный расчёт по рыночным ориентирам. Стоимость уточнит специалист.</p>
               )}
               <CallbackButton
-                key={estimateVersion(estimate)}
+                key={version}
+                onOpen={complete}
                 label={exact}
                 source="/prices"
                 estimate={{ selection, version: estimateVersion(estimate), total: estimate.total }}

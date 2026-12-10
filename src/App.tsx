@@ -134,9 +134,11 @@ function Footer({ company }: { company: CMSCompanySettings }) {
       {address && <p>{address}</p>}
       {company.workingHours && <p>{company.workingHours}</p>}
       {company.email && <a href={`mailto:${company.email}`}>{company.email}</a>}
-      {company.messengerUrl && <p><a href={company.messengerUrl} target="_blank" rel="noreferrer">Написать в мессенджер</a></p>}
+      {company.messengerUrl && <p><a data-messenger href={company.messengerUrl} target="_blank" rel="noreferrer">Написать в мессенджер</a></p>}
     </div>
-  </div><div className="container copyright">© 2026 {company.companyName}. Информация на сайте не является публичной офертой.</div></footer>
+  </div><div className="container copyright">© 2026 {company.companyName}. Информация на сайте не является публичной офертой.{' '}
+    <button type="button" className="cookie-settings" onClick={() => window.dispatchEvent(new Event('cookie-settings'))}>Настройки cookie</button>
+  </div></footer>
 }
 
 function SectionTitle({ eyebrow, children }: { eyebrow?: string; children: React.ReactNode }) {
@@ -343,7 +345,7 @@ function Contacts({ company }: { company: CMSCompanySettings }) {
         {company.contactCity && <div className="contact-row"><Icon name="location"/><div><span>Регион оказания услуг</span>{company.contactCity}</div></div>}
         {address && <div className="contact-row"><Icon name="location"/><div><span>Адрес</span>{address}</div></div>}
         {company.email && <div className="contact-channel"><span>Электронная почта</span><a href={`mailto:${company.email}`}>{company.email}</a></div>}
-        {company.messengerUrl && <div className="contact-channel"><span>Ссылка на мессенджер</span><a href={company.messengerUrl} target="_blank" rel="noreferrer">Написать в мессенджер</a></div>}
+        {company.messengerUrl && <div className="contact-channel"><span>Ссылка на мессенджер</span><a data-messenger href={company.messengerUrl} target="_blank" rel="noreferrer">Написать в мессенджер</a></div>}
         <p className="contact-note">Если помощь нужна срочно, позвоните нам.</p>
       </section>
       <CallbackForm id="callback"/>

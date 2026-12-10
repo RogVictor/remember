@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { reachGoal } from './lib/metrika'
 import { useRef, useState } from 'react'
 import { estimateText, type Estimate, type Selection } from './prices/model'
 import type { SelectionLine, Price } from './products/model'
@@ -56,6 +57,12 @@ export function CallbackForm({ source = '/contacts#callback', id, feedback = fal
         return
       }
       if (!response.ok) throw new Error('Lead submission failed')
+      // The API returns 201 for creation and 200 for an already recorded request.
+      if (response.status === 201) {
+        reachGoal('lead_success')
+        if (products) reachGoal('selection_submit')
+        else if (/^\/funeral(?:[/?#]|$)/.test(source)) reachGoal('funeral_order')
+      }
       setSent(true)
       form.reset()
       products?.onSent()

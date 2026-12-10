@@ -1,6 +1,7 @@
 'use client'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
+import { reachGoal } from '../lib/metrika'
 import { Photo } from './Photo'
 import { usePathname } from 'next/navigation'
 import { CallbackForm, type ProductRequest } from '../CallbackForm'
@@ -74,11 +75,12 @@ export function CatalogProvider({items, children}: {items: CatalogItem[]; childr
     const next = {key: crypto.randomUUID(), lines}
     try {localStorage.setItem(storage, JSON.stringify(next))} catch { /* Keep the in-memory selection. */ }
     display(next)
+    return true
   }
   function add(p: CatalogItem, options: Choices, quantity: number) {
     if (!validLine({productId: p.id, options, quantity}) || !validChoices(p.groups, options)) return 'Проверьте количество и варианты.'
     let message = 'Добавлено в подборку'
-    update(lines => {
+    const added = update(lines => {
       const same = lines.find(l => l.productId === p.id && Object.keys(l.options).length === Object.keys(options).length &&
         Object.entries(options).every(([k,v]) => l.options[k] === v))
       if (same && same.quantity + quantity > quantityLimit) { message = 'В одной позиции можно выбрать до 99 штук.'; return lines }
@@ -86,6 +88,7 @@ export function CatalogProvider({items, children}: {items: CatalogItem[]; childr
       if (lines.length >= 250) {message = 'В подборке уже 250 позиций.'; return lines}
       return [...lines, {productId: p.id, options, quantity, title: p.title, lineId: crypto.randomUUID()}]
     })
+    if (added) reachGoal('product_add')
     setSent(false)
     setNotice(message + ' · ' + p.title)
     return message

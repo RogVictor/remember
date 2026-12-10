@@ -29,8 +29,8 @@ function Photo({ image, sizes }: { image?: CMSMedia | null; sizes: string }) {
   )
 }
 const cardSizes = '(max-width:600px) 94vw, (max-width:960px) 45vw, 290px'
-const more = (href: string, label: string) => (
-  <a className="home-link" href={href}>
+const more = (href: string, label: string, messenger?: boolean) => (
+  <a className="home-link" href={href} data-messenger={messenger}>
     {label} <span aria-hidden="true">→</span>
   </a>
 )
@@ -150,7 +150,7 @@ export default async function HomePage() {
               {company.phone}
             </a>
           )}
-          {messenger && more(messenger, 'Мессенджер')}
+          {messenger && more(messenger, 'Мессенджер', true)}
           {company.email && more('mailto:' + company.email, company.email)}
         </div>
       </>

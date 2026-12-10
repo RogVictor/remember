@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { connection } from 'next/server'
+import { Metrika } from '@/Metrika'
 import '../globals.css'
 import '../catalog.css'
 import { getCompanySettings } from '@/lib/cms'
@@ -21,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="ru"><body>{children}</body></html>
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  await connection()
+  const analytics = process.env.NODE_ENV === 'production' && process.env.YANDEX_METRIKA_ENABLED === 'true'
+  return <html lang="ru"><body><Metrika enabled={analytics} />{children}</body></html>
 }
