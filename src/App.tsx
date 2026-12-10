@@ -43,6 +43,16 @@ function phoneHref(phone: string) {
   return `tel:${phone.replace(/[^\d+]/g, '')}`
 }
 
+function additionalPhones(company: CMSCompanySettings) {
+  const seen = new Set([phoneHref(company.phone)])
+  return company.additionalPhone.split(',').map(phone => phone.trim().replace(/\s+/g, ' ')).filter(phone => {
+    const href = phoneHref(phone)
+    if (!/\d/.test(href) || seen.has(href)) return false
+    seen.add(href)
+    return true
+  })
+}
+
 function BrandMark({ company }: { company: CMSCompanySettings }) {
   return (
     <span className="brand-mark">
@@ -120,7 +130,7 @@ function Footer({ company }: { company: CMSCompanySettings }) {
     <div><h3>Информация</h3><button onClick={() => go('about')}>О компании</button><button onClick={() => go('faq')}>Частые вопросы</button><button onClick={() => go('legal')}>Политика конфиденциальности</button></div>
     <div><h3>Контакты</h3>
       <a className="footer-phone" href={phoneHref(company.phone)}>{company.phone}</a>
-      {company.additionalPhone && <p><a className="footer-phone" href={phoneHref(company.additionalPhone)}>{company.additionalPhone}</a></p>}
+      {additionalPhones(company).map(phone => <p key={phone}><a className="footer-phone" href={phoneHref(phone)}>{phone}</a></p>)}
       {address && <p>{address}</p>}
       {company.workingHours && <p>{company.workingHours}</p>}
       {company.email && <a href={`mailto:${company.email}`}>{company.email}</a>}
@@ -314,6 +324,7 @@ export function FaqList({ result, limit }: { result: CMSResult<CMSFAQ & { href?:
 
 function Contacts({ company }: { company: CMSCompanySettings }) {
   const address = publicAddress(company)
+  const phones = additionalPhones(company)
   return <PageShell company={company} title="Контакты" intro="Мы готовы ответить на вопросы и помочь определить дальнейший порядок действий." aside={false}>
     <div className="contact-panels">
       <section className="contact-info" aria-labelledby="contact-info-title">
@@ -322,7 +333,10 @@ function Contacts({ company }: { company: CMSCompanySettings }) {
           <Icon name="phone"/>
           <div className="contact-numbers">
             <div><span>Основной телефон</span><a href={phoneHref(company.phone)}>{company.phone}</a></div>
-            {company.additionalPhone && <div><span>Дополнительный телефон</span><a href={phoneHref(company.additionalPhone)}>{company.additionalPhone}</a></div>}
+            {phones.length > 0 && <div>
+              <span>{phones.length === 1 ? 'Дополнительный телефон' : 'Дополнительные телефоны'}</span>
+              {phones.map(phone => <div key={phone}><a href={phoneHref(phone)}>{phone}</a></div>)}
+            </div>}
           </div>
         </div>
         {company.workingHours && <div className="contact-row"><Icon name="clock"/><div><span>Режим работы</span>{company.workingHours}</div></div>}

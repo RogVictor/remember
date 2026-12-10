@@ -232,7 +232,7 @@ export const getCompanySettings = cache(async (): Promise<CMSCompanySettings> =>
 
     return {
       allowIndexing: settings.allowIndexing === true,
-      additionalPhone: optionalText(values.additionalPhone, DEFAULT_COMPANY_SETTINGS.additionalPhone),
+      additionalPhone: optionalText(values.additionalPhone, ''),
       address: optionalText(values.address, DEFAULT_COMPANY_SETTINGS.address),
       brandSlogan: optionalText(values.brandSlogan, DEFAULT_COMPANY_SETTINGS.brandSlogan),
       city: contactCity ?? DEFAULT_COMPANY_SETTINGS.city,
